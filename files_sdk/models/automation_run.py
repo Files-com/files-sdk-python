@@ -46,6 +46,7 @@ class AutomationRun:
         successful_operations: int64 - Count of successful operations.
         failed_operations: int64 - Count of failed operations.
         definition: object - Automation definition snapshot pinned by this run. For performance reasons, this is not provided when listing Automation runs.
+        application_actions: object - Normalized application action metadata keyed by pinned action fingerprint.
         node_states: object - Status and execution stage for each node in this run. For performance reasons, this is not provided when listing Automation runs.
         execution_nodes: array(object) - Execution status, timing, and bounded output summaries for each node. For performance reasons, this is not provided when listing Automation runs.
         journal_url: string - Link to the run journal artifact.
@@ -74,6 +75,7 @@ class AutomationRun:
         "successful_operations": None,  # int64 - Count of successful operations.
         "failed_operations": None,  # int64 - Count of failed operations.
         "definition": None,  # object - Automation definition snapshot pinned by this run. For performance reasons, this is not provided when listing Automation runs.
+        "application_actions": None,  # object - Normalized application action metadata keyed by pinned action fingerprint.
         "node_states": None,  # object - Status and execution stage for each node in this run. For performance reasons, this is not provided when listing Automation runs.
         "execution_nodes": None,  # array(object) - Execution status, timing, and bounded output summaries for each node. For performance reasons, this is not provided when listing Automation runs.
         "journal_url": None,  # string - Link to the run journal artifact.
@@ -104,6 +106,7 @@ class AutomationRun:
     successful_operations: int | None
     failed_operations: int | None
     definition: dict[str, Any] | None
+    application_actions: dict[str, Any] | None
     node_states: dict[str, Any] | None
     execution_nodes: builtins.list[dict[str, Any]] | None
     journal_url: str | None

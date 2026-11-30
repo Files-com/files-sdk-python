@@ -38,6 +38,7 @@ The API sends each `Automation` record as JSON, such as:
       }
     ]
   },
+  "application_actions": "example",
   "destination_replace_from": "example",
   "destination_replace_to": "example",
   "destinations": [
@@ -146,6 +147,7 @@ The API sends each `Automation` record as JSON, such as:
 * `deleted` (boolean): Indicates if the automation has been deleted.
 * `description` (string): Description for the this Automation.
 * `definition` (object): Automation v2 graph definition.
+* `application_actions` (object): Normalized application action metadata keyed by pinned action fingerprint.
 * `destination_replace_from` (string): If set, this string in the destination path will be replaced with the value in `destination_replace_to`.
 * `destination_replace_to` (string): If set, this string will replace the value `destination_replace_from` in the destination filename. You can use special patterns here.
 * `destinations` (array(string)): Destination Paths
@@ -226,6 +228,37 @@ files_sdk.automation.find(id)
 ### Parameters
 
 * `id` (int64): Required - Automation ID.
+
+
+---
+
+## List actions available for an Automation application
+
+```python
+files_sdk.automation.list_application_actions({
+  "application_key": "application_key"
+})
+```
+
+### Parameters
+
+* `cursor` (string): Used for pagination.  When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`.  Send one of those cursor value here to resume an existing list from the next available record.  Note: many of our SDKs have iterator methods that will automatically handle cursor-based pagination.
+* `per_page` (int64): Number of records to show per page.  (Max: 10000, 1,000 or less is recommended).
+* `application_key` (string): Required - Application key returned by the Automation applications list.
+
+
+---
+
+## List applications available in the Automation builder
+
+```python
+files_sdk.automation.list_applications()
+```
+
+### Parameters
+
+* `cursor` (string): Used for pagination.  When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`.  Send one of those cursor value here to resume an existing list from the next available record.  Note: many of our SDKs have iterator methods that will automatically handle cursor-based pagination.
+* `per_page` (int64): Number of records to show per page.  (Max: 10000, 1,000 or less is recommended).
 
 
 ---

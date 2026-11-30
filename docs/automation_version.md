@@ -37,7 +37,8 @@ The API sends each `AutomationVersion` record as JSON, such as:
         "to": "create_reports"
       }
     ]
-  }
+  },
+  "application_actions": "example"
 }
 ```
 
@@ -50,6 +51,7 @@ The API sends each `AutomationVersion` record as JSON, such as:
 * `username` (string): Username recorded when the revision was saved, when available.
 * `api_key_id` (int64): ID of the API key used to save the revision, when available.
 * `definition` (object): Saved Automation v2 graph definition. Included when retrieving a single revision.
+* `application_actions` (object): Normalized application action metadata keyed by pinned action fingerprint.
 
 The functions below use the module's settings. Each is also a method of a client's
 `client.automation_version` resource, such as

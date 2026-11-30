@@ -1,6 +1,7 @@
 import builtins  # noqa: F401
 from typing import Any, Mapping  # noqa: F401
 from files_sdk.attachment import with_attachments
+from files_sdk.models.bundle_path import BundlePath
 from files_sdk.api import (  # noqa: F401
     LEGACY,
     LegacyScope,
@@ -500,6 +501,51 @@ class Bundle:
         )
         decode_record(response, response.data, self.set_attributes)
         operation.adopt(self)
+
+    def update_bundle(
+        self, params: dict[str, Any] | None = None
+    ) -> dict[str, Any]:
+        """Update Bundle Path
+
+        Parameters:
+          path (required) - string - Path to operate on.
+          recursive (required) - boolean - Allow access to subfolders content?
+        """
+        if not (hasattr(self, "id") and self.id):
+            raise MissingParameterError("Current object doesn't have a id")
+        params = copy_params(params, {"id": self.id})
+        if "id" not in params:
+            raise MissingParameterError("Parameter missing: id")
+        if "path" not in params:
+            raise MissingParameterError("Parameter missing: path")
+        if "recursive" not in params:
+            raise MissingParameterError("Parameter missing: recursive")
+        if "id" in params and (
+            not isinstance(params["id"], int) or isinstance(params["id"], bool)
+        ):
+            raise InvalidParameterError("Bad parameter: id must be an int")
+        if "path" in params and not isinstance(params["path"], str):
+            raise InvalidParameterError("Bad parameter: path must be an str")
+        if "recursive" in params and isinstance(
+            params["recursive"], (builtins.list, tuple, dict)
+        ):
+            raise InvalidParameterError(
+                "Bad parameter: recursive must be an bool"
+            )
+        operation = Operation.start(self._scope())
+        response = operation.request(
+            "PATCH",
+            "/bundles/"
+            + path_value(params["id"])
+            + "/paths/"
+            + path_value(params["path"]),
+            params,
+        )
+        if not isinstance(response.data, dict):
+            raise unexpected_response_error(
+                response, "a record was not a JSON object"
+            )
+        return response.data
 
     def delete(self, params: dict[str, Any] | None = None) -> None:
         if not (hasattr(self, "id") and self.id):
@@ -1191,6 +1237,55 @@ class BundleResource:
         )
         return operation.decode_model(response, Bundle)
 
+    def update_bundle(
+        self,
+        id: int,
+        path: str,
+        params: dict[str, Any] | None = None,
+        options: RequestOptions | Mapping[str, Any] | None = None,
+    ) -> BundlePath:
+        """Update Bundle Path
+
+        Parameters:
+          path (required) - string - Path to operate on.
+          recursive (required) - boolean - Allow access to subfolders content?
+        """
+        return self.__update_bundle({"id": id, "path": path}, params, options)
+
+    def __update_bundle(
+        self,
+        path_values: dict[str, Any],
+        params: dict[str, Any] | None,
+        options: RequestOptions | Mapping[str, Any] | None,
+    ) -> BundlePath:
+        params = copy_params(params, path_values)
+        if "id" in params and (
+            not isinstance(params["id"], int) or isinstance(params["id"], bool)
+        ):
+            raise InvalidParameterError("Bad parameter: id must be an int")
+        if "path" in params and not isinstance(params["path"], str):
+            raise InvalidParameterError("Bad parameter: path must be an str")
+        if "recursive" in params and not isinstance(params["recursive"], bool):
+            raise InvalidParameterError(
+                "Bad parameter: recursive must be an bool"
+            )
+        if "id" not in params:
+            raise MissingParameterError("Parameter missing: id")
+        if "path" not in params:
+            raise MissingParameterError("Parameter missing: path")
+        if "recursive" not in params:
+            raise MissingParameterError("Parameter missing: recursive")
+        operation = Operation.start(self._scope, options)
+        response = operation.request(
+            "PATCH",
+            "/bundles/"
+            + path_value(params["id"])
+            + "/paths/"
+            + path_value(params["path"]),
+            params,
+        )
+        return operation.decode_model(response, BundlePath)
+
     def delete(
         self,
         id: int,
@@ -1386,6 +1481,21 @@ def update(
     workspace_id - int64 - Workspace ID. `0` means the default workspace.
     """
     return _legacy_resource.update(id, params, options)
+
+
+def update_bundle(
+    id: int,
+    path: str,
+    params: dict[str, Any] | None = None,
+    options: RequestOptions | Mapping[str, Any] | None = None,
+) -> BundlePath:
+    """Update Bundle Path
+
+    Parameters:
+      path (required) - string - Path to operate on.
+      recursive (required) - boolean - Allow access to subfolders content?
+    """
+    return _legacy_resource.update_bundle(id, path, params, options)
 
 
 def delete(

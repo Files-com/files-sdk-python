@@ -37,6 +37,9 @@ from files_sdk.models.ai_task import AiTaskResource
 from files_sdk.models.api_key import ApiKeyResource
 from files_sdk.models.api_request_log import ApiRequestLogResource
 from files_sdk.models.app import AppResource
+from files_sdk.models.application_connection import (
+    ApplicationConnectionResource,
+)
 from files_sdk.models.as2_incoming_message import As2IncomingMessageResource
 from files_sdk.models.as2_outgoing_message import As2OutgoingMessageResource
 from files_sdk.models.as2_partner import As2PartnerResource
@@ -478,6 +481,11 @@ class Client:
     def app(self) -> AppResource:
         """App operations that use this client."""
         return AppResource(self)
+
+    @property
+    def application_connection(self) -> ApplicationConnectionResource:
+        """ApplicationConnection operations that use this client."""
+        return ApplicationConnectionResource(self)
 
     @property
     def as2_incoming_message(self) -> As2IncomingMessageResource:

@@ -15,6 +15,17 @@ class BundleTest(TestBase):
         self.assert_returns(Bundle.update, result)
         self.assert_typed(bundle)
 
+    def test_instance_update_bundle(self):
+        params = {
+            "id": 12345,
+            "path": "foo",
+            "recursive": True,
+        }
+        bundle = Bundle(params)
+        result = bundle.update_bundle(params)
+        self.assert_returns(Bundle.update_bundle, result)
+        self.assert_typed(bundle)
+
     def test_instance_delete(self):
         params = {
             "id": 12345,
@@ -45,6 +56,18 @@ class BundleTest(TestBase):
         }
         result = bundle.update(id, params)
         self.assert_returns(bundle.update, result)
+        self.assert_typed(result)
+
+    def test_update_bundle(self):
+        path = "foo"
+        id = 12345
+        params = {
+            "id": 12345,
+            "path": "foo",
+            "recursive": True,
+        }
+        result = bundle.update_bundle(id, path, params)
+        self.assert_returns(bundle.update_bundle, result)
         self.assert_typed(result)
 
     def test_delete(self):

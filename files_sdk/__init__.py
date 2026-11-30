@@ -22,12 +22,17 @@ from files_sdk.models import ai_task as ai_task
 from files_sdk.models import api_key as api_key
 from files_sdk.models import api_request_log as api_request_log
 from files_sdk.models import app as app
+from files_sdk.models import application_connection as application_connection
 from files_sdk.models import as2_incoming_message as as2_incoming_message
 from files_sdk.models import as2_outgoing_message as as2_outgoing_message
 from files_sdk.models import as2_partner as as2_partner
 from files_sdk.models import as2_station as as2_station
 from files_sdk.models import auto as auto
 from files_sdk.models import automation as automation
+from files_sdk.models import automation_application as automation_application
+from files_sdk.models import (
+    automation_application_action as automation_application_action,
+)
 from files_sdk.models import (
     automation_authoring_schema as automation_authoring_schema,
 )
@@ -215,6 +220,9 @@ from files_sdk.models.ai_task import AiTask as AiTask
 from files_sdk.models.api_key import ApiKey as ApiKey
 from files_sdk.models.api_request_log import ApiRequestLog as ApiRequestLog
 from files_sdk.models.app import App as App
+from files_sdk.models.application_connection import (
+    ApplicationConnection as ApplicationConnection,
+)
 from files_sdk.models.as2_incoming_message import (
     As2IncomingMessage as As2IncomingMessage,
 )
@@ -225,6 +233,12 @@ from files_sdk.models.as2_partner import As2Partner as As2Partner
 from files_sdk.models.as2_station import As2Station as As2Station
 from files_sdk.models.auto import Auto as Auto
 from files_sdk.models.automation import Automation as Automation
+from files_sdk.models.automation_application import (
+    AutomationApplication as AutomationApplication,
+)
+from files_sdk.models.automation_application_action import (
+    AutomationApplicationAction as AutomationApplicationAction,
+)
 from files_sdk.models.automation_authoring_schema import (
     AutomationAuthoringSchema as AutomationAuthoringSchema,
 )
@@ -497,7 +511,7 @@ source_ip = None
 workspace_id = None
 base_url = "https://app.files.com"
 base_path = "api/rest/v1"
-version = "2.0.59"
+version = "2.0.60"
 
 __version__ = version
 

@@ -387,6 +387,23 @@ files_sdk.bundle.update(id, {
 
 ---
 
+## Update Bundle Path
+
+```python
+files_sdk.bundle.update_bundle(id, path, {
+  "recursive": True
+})
+```
+
+### Parameters
+
+* `id` (int64): Required - Bundle ID.
+* `path` (string): Required - Path to operate on.
+* `recursive` (boolean): Required - Allow access to subfolders content?
+
+
+---
+
 ## Delete Share Link
 
 ```python
@@ -495,6 +512,25 @@ bundle.update({
 * `watermark_attachment_file` (file): Preview watermark image applied to all bundle items. Pass bytes, a binary stream, a `files_sdk.Attachment` or a JSON file object. See [File Attachments](../README.md#file-attachments).
 * `watermark_value` (object): Preview watermark settings applied to all bundle items. Uses the same keys as Behavior.value
 * `workspace_id` (int64): Workspace ID. `0` means the default workspace.
+
+
+---
+
+## Update Bundle Path
+
+```python
+bundle = files_sdk.bundle.find(id)
+bundle.update_bundle({
+  "path": "path",
+  "recursive": True
+})
+```
+
+### Parameters
+
+* `id` (int64): Required - Bundle ID.
+* `path` (string): Required - Path to operate on.
+* `recursive` (boolean): Required - Allow access to subfolders content?
 
 
 ---

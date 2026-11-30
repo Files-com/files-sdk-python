@@ -55,6 +55,19 @@ class AutomationTest(TestBase):
         self.assert_returns(automation.find, result)
         self.assert_typed(result)
 
+    def test_list_application_actions(self):
+        params = {
+            "application_key": "foo",
+        }
+        result = automation.list_application_actions(params)
+        self.assert_returns(automation.list_application_actions, result)
+        self.assert_typed(result)
+
+    def test_list_applications(self):
+        result = automation.list_applications()
+        self.assert_returns(automation.list_applications, result)
+        self.assert_typed(result)
+
     def test_get_authoring_schema(self):
         result = automation.get_authoring_schema()
         self.assert_returns(automation.get_authoring_schema, result)

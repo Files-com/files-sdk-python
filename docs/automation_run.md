@@ -27,6 +27,7 @@ The API sends each `AutomationRun` record as JSON, such as:
   "successful_operations": 1,
   "failed_operations": 1,
   "definition": "example",
+  "application_actions": "example",
   "node_states": "example",
   "execution_nodes": [
     {
@@ -80,6 +81,7 @@ The API sends each `AutomationRun` record as JSON, such as:
 * `successful_operations` (int64): Count of successful operations.
 * `failed_operations` (int64): Count of failed operations.
 * `definition` (object): Automation definition snapshot pinned by this run. For performance reasons, this is not provided when listing Automation runs.
+* `application_actions` (object): Normalized application action metadata keyed by pinned action fingerprint.
 * `node_states` (object): Status and execution stage for each node in this run. For performance reasons, this is not provided when listing Automation runs.
 * `execution_nodes` (array(object)): Execution status, timing, and bounded output summaries for each node. For performance reasons, this is not provided when listing Automation runs.
 * `journal_url` (string): Link to the run journal artifact.

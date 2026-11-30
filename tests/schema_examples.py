@@ -5,7 +5,9 @@ examples, so the generated tests do not hold these attributes to their
 declared types, which the records' annotations follow."""
 
 PLACEHOLDERS: dict[str, set[str]] = {
-    "Automation": {"definition"},
+    "ApplicationConnection": {"authentication"},
+    "Automation": {"definition", "application_actions"},
+    "AutomationApplicationAction": {"fields", "output", "authentication"},
     "AutomationAuthoringSchema": {
         "definition_schema",
         "error_families",
@@ -19,8 +21,8 @@ PLACEHOLDERS: dict[str, set[str]] = {
         "item_refs",
         "item_values",
     },
-    "AutomationRun": {"definition", "node_states"},
-    "AutomationVersion": {"definition"},
+    "AutomationRun": {"definition", "application_actions", "node_states"},
+    "AutomationVersion": {"definition", "application_actions"},
     "Behavior": {"value"},
     "Bundle": {"requested_upload_slots"},
     "ChildSiteManagementPolicy": {"value"},

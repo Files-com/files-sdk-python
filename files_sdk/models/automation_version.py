@@ -34,6 +34,7 @@ class AutomationVersion:
         username: string - Username recorded when the revision was saved, when available.
         api_key_id: int64 - ID of the API key used to save the revision, when available.
         definition: object - Saved Automation v2 graph definition. Included when retrieving a single revision.
+        application_actions: object - Normalized application action metadata keyed by pinned action fingerprint.
     """
 
     default_attributes = {
@@ -46,6 +47,7 @@ class AutomationVersion:
         "username": None,  # string - Username recorded when the revision was saved, when available.
         "api_key_id": None,  # int64 - ID of the API key used to save the revision, when available.
         "definition": None,  # object - Saved Automation v2 graph definition. Included when retrieving a single revision.
+        "application_actions": None,  # object - Normalized application action metadata keyed by pinned action fingerprint.
     }
 
     # Declared for type checkers and editors: the type the API sends each
@@ -60,6 +62,7 @@ class AutomationVersion:
     username: str | None
     api_key_id: int | None
     definition: dict[str, Any] | None
+    application_actions: dict[str, Any] | None
 
     # The client and settings this object's operations use: those of the
     # operation or client that made it, or the module's when it starts an

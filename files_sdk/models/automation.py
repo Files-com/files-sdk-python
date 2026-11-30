@@ -1,5 +1,9 @@
 import builtins  # noqa: F401
 from typing import Any, Mapping  # noqa: F401
+from files_sdk.models.automation_application_action import (
+    AutomationApplicationAction,
+)
+from files_sdk.models.automation_application import AutomationApplication
 from files_sdk.models.automation_authoring_schema import (
     AutomationAuthoringSchema,
 )
@@ -36,6 +40,7 @@ class Automation:
         deleted: boolean - Indicates if the automation has been deleted.
         description: string - Description for the this Automation.
         definition: object - Automation v2 graph definition.
+        application_actions: object - Normalized application action metadata keyed by pinned action fingerprint.
         destination_replace_from: string - If set, this string in the destination path will be replaced with the value in `destination_replace_to`.
         destination_replace_to: string - If set, this string will replace the value `destination_replace_from` in the destination filename. You can use special patterns here.
         destinations: array(string) - Destination Paths
@@ -90,6 +95,7 @@ class Automation:
         "deleted": None,  # boolean - Indicates if the automation has been deleted.
         "description": None,  # string - Description for the this Automation.
         "definition": None,  # object - Automation v2 graph definition.
+        "application_actions": None,  # object - Normalized application action metadata keyed by pinned action fingerprint.
         "destination_replace_from": None,  # string - If set, this string in the destination path will be replaced with the value in `destination_replace_to`.
         "destination_replace_to": None,  # string - If set, this string will replace the value `destination_replace_from` in the destination filename. You can use special patterns here.
         "destinations": None,  # array(string) - Destination Paths
@@ -146,6 +152,7 @@ class Automation:
     deleted: bool | None
     description: str | None
     definition: dict[str, Any] | None
+    application_actions: dict[str, Any] | None
     destination_replace_from: str | None
     destination_replace_to: str | None
     destinations: builtins.list[str] | None
@@ -681,6 +688,71 @@ class AutomationResource:
     ) -> Automation:
         """The same as find()."""
         return self.find(id, params, options)
+
+    def list_application_actions(
+        self,
+        params: dict[str, Any] | None = None,
+        options: RequestOptions | Mapping[str, Any] | None = None,
+    ) -> ListObj[AutomationApplicationAction]:
+        """Parameters:
+        cursor - string - Used for pagination.  When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`.  Send one of those cursor value here to resume an existing list from the next available record.  Note: many of our SDKs have iterator methods that will automatically handle cursor-based pagination.
+        per_page - int64 - Number of records to show per page.  (Max: 10000, 1,000 or less is recommended).
+        application_key (required) - string - Application key returned by the Automation applications list.
+        """
+        params = copy_params(params)
+        if "cursor" in params and not isinstance(params["cursor"], str):
+            raise InvalidParameterError("Bad parameter: cursor must be an str")
+        if "per_page" in params and (
+            not isinstance(params["per_page"], int)
+            or isinstance(params["per_page"], bool)
+        ):
+            raise InvalidParameterError(
+                "Bad parameter: per_page must be an int"
+            )
+        if "application_key" in params and not isinstance(
+            params["application_key"], str
+        ):
+            raise InvalidParameterError(
+                "Bad parameter: application_key must be an str"
+            )
+        if "application_key" not in params:
+            raise MissingParameterError("Parameter missing: application_key")
+        operation = Operation.start(self._scope, options)
+        return ListObj(
+            AutomationApplicationAction,
+            "GET",
+            "/automations/application_actions",
+            params,
+            operation,
+        )
+
+    def list_applications(
+        self,
+        params: dict[str, Any] | None = None,
+        options: RequestOptions | Mapping[str, Any] | None = None,
+    ) -> ListObj[AutomationApplication]:
+        """Parameters:
+        cursor - string - Used for pagination.  When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`.  Send one of those cursor value here to resume an existing list from the next available record.  Note: many of our SDKs have iterator methods that will automatically handle cursor-based pagination.
+        per_page - int64 - Number of records to show per page.  (Max: 10000, 1,000 or less is recommended).
+        """
+        params = copy_params(params)
+        if "cursor" in params and not isinstance(params["cursor"], str):
+            raise InvalidParameterError("Bad parameter: cursor must be an str")
+        if "per_page" in params and (
+            not isinstance(params["per_page"], int)
+            or isinstance(params["per_page"], bool)
+        ):
+            raise InvalidParameterError(
+                "Bad parameter: per_page must be an int"
+            )
+        operation = Operation.start(self._scope, options)
+        return ListObj(
+            AutomationApplication,
+            "GET",
+            "/automations/applications",
+            params,
+            operation,
+        )
 
     def get_authoring_schema(
         self,
@@ -1411,6 +1483,29 @@ def get(
 ) -> Automation:
     """The same as find()."""
     return _legacy_resource.find(id, params, options)
+
+
+def list_application_actions(
+    params: dict[str, Any] | None = None,
+    options: RequestOptions | Mapping[str, Any] | None = None,
+) -> ListObj[AutomationApplicationAction]:
+    """Parameters:
+    cursor - string - Used for pagination.  When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`.  Send one of those cursor value here to resume an existing list from the next available record.  Note: many of our SDKs have iterator methods that will automatically handle cursor-based pagination.
+    per_page - int64 - Number of records to show per page.  (Max: 10000, 1,000 or less is recommended).
+    application_key (required) - string - Application key returned by the Automation applications list.
+    """
+    return _legacy_resource.list_application_actions(params, options)
+
+
+def list_applications(
+    params: dict[str, Any] | None = None,
+    options: RequestOptions | Mapping[str, Any] | None = None,
+) -> ListObj[AutomationApplication]:
+    """Parameters:
+    cursor - string - Used for pagination.  When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`.  Send one of those cursor value here to resume an existing list from the next available record.  Note: many of our SDKs have iterator methods that will automatically handle cursor-based pagination.
+    per_page - int64 - Number of records to show per page.  (Max: 10000, 1,000 or less is recommended).
+    """
+    return _legacy_resource.list_applications(params, options)
 
 
 def get_authoring_schema(
