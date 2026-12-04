@@ -1,13 +1,8 @@
 # Files.com Python Client
 
-The Files.com Python Client provides a direct, high performance integration to Files.com from applications written in Python.
+The Files.com Python SDK lets Python applications manage files, folders, users, and other resources through the Files.com API.
 
-Files.com is the cloud-native, next-gen MFT, SFTP, and secure file-sharing platform that replaces brittle legacy servers with one always-on, secure fabric. Automate mission-critical file flows—across any cloud, protocol, or partner—while supporting human collaboration and eliminating manual work.
-
-With universal SFTP, AS2, HTTPS, and 50+ native connectors backed by military-grade encryption, Files.com unifies governance, visibility, and compliance in a single pane of glass.
-
-The content included here should be enough to get started, but please visit our
-[Developer Documentation Website](https://developers.files.com/python/) for the complete documentation.
+The [developer documentation](https://developers.files.com/python/) provides the complete API reference and additional guides for integrating the SDK into your application.
 [examples/getting_started.py](https://github.com/Files-com/files-sdk-python/blob/master/examples/getting_started.py)
 is a short, runnable tour of the SDK.
 
@@ -82,10 +77,7 @@ Don't forget to replace the placeholder, `YOUR_API_KEY`, with your actual API ke
 
 Create a session with the username and password of an active user. The session uses that user's permissions, including any delegated administrative access. [Workspaces](https://developers.files.com/python/overview/workspaces) describes account scope and administrative access.
 
-Sessions use the exact same session timeout settings as web interface sessions. When a
-session times out, simply create a new session and resume where you left off. This process is not
-automatically handled by our SDKs because we do not want to store password information in memory without
-your explicit consent.
+Sessions use the same timeout settings as sessions in the web interface. When a session expires, create a new one and use it to authenticate subsequent SDK calls. The SDK does not renew sessions automatically because doing so would require keeping your password in memory without your explicit consent.
 
 #### Logging In
 
@@ -108,7 +100,7 @@ except files_sdk.error.Error as err:
 
 #### Using a Session
 
-Once a session has been created, you can store the session globally, use the session per object, or use the session per request to authenticate SDK operations.
+Once you have created a session, you can configure it globally or use it to authenticate a particular object or request.
 
 ```python title="Example Request"
 import files_sdk
@@ -130,7 +122,7 @@ except files_sdk.error.Error as err:
 
 #### Logging Out
 
-User sessions can be ended calling the `destroy` method on the `session` object.
+To end a user session, call `session.destroy()` on the session object returned when you logged in.
 
 ```python title="Example Request"
 session.destroy()
@@ -188,10 +180,9 @@ or `session` for Files.com authentication.
 
 #### Base URL
 
-Set this to the full https:// URL of your Files.com subdomain (e.g. `https://MY-SUBDOMAIN.files.com`).
-This is not required in most cases, but one benefit of setting it is that it ensures that authentication failures will be logged to your site's API logs.  Without setting this, we won't know which site to associate the authentication failure with, and it won't be logged to your site's API logs.
-This is always required if your site is configured to disable global acceleration.
-This can also be set to use a mock server in development or CI.
+Setting a base URL is optional for most sites. Use your site's full HTTPS address, such as `https://MY-SUBDOMAIN.files.com`, to identify the site even when authentication fails. This allows those failures to appear in your site's API logs. Without a site-specific URL, Files.com cannot associate an authentication failure with your site or record it in those logs.
+
+You must set a site-specific base URL if your site has global acceleration disabled. You can also point the SDK at a mock server for development or CI.
 A client takes the same value as its `base_url` setting.
 
 ```python title="Example setting"
@@ -435,15 +426,11 @@ To sort the returned data, pass in the ```sort_by``` method argument.
 Each resource supports a unique set of valid sort fields and can only be sorted by one field at a
 time.
 
-The argument value is a Python dictionary that has a key of the resource field name sort on and a
-value of either ```"asc"``` or ```"desc"``` to specify the sort order.
+Use a Python dictionary with the field name as its key and `"asc"` or `"desc"` as its value.
 
-#### Special note about the List Folder Endpoint
+#### Folder Listing Order
 
-For historical reasons, and to maintain compatibility
-with a variety of other cloud-based MFT and EFSS services, Folders will always be listed before Files
-when listing a Folder.  This applies regardless of the sorting parameters you provide.  These *will* be
-used, after the initial sort application of Folders before Files.
+Folder listings always place folders before files, regardless of the requested sort order. The sort parameters apply within each group. This preserves compatibility with the folder-first order used by other file-transfer and file-sharing services.
 
 ```python title="Sort Example"
 import files_sdk
@@ -470,8 +457,7 @@ single field.
 Each resource supports a unique set of valid filter fields, filter combinations, and combinations of
 filters and sort fields.
 
-The passed in argument value is a Python dictionary that has a key of the resource field name to
-filter on and a passed in value to use in the filter comparison.
+Use a Python dictionary with the field name as its key and the comparison value as its value.
 
 #### Filter Types
 
@@ -719,19 +705,9 @@ files_sdk.set_language('es')
 
 ## Errors
 
-The Files.com Python SDK will return errors by raising exceptions. There are many exception classes defined in the Files SDK that correspond
-to specific errors.
+The Python SDK raises exceptions when an operation fails. SDK exceptions originate within the SDK, such as parameter validation or connection failures. API exceptions represent errors returned by the Files.com API and are grouped by error type. The exception class identifies the kind of failure, while `str(error)` provides details of the particular error.
 
-The raised exceptions come from two categories:
-
-1.  SDK Exceptions - errors that originate within the SDK
-2.  API Exceptions - errors that occur due to the response from the Files.com API.  These errors are grouped into common error types.
-
-There are several types of exceptions within each category.  Exception classes indicate different types of errors and are named in a
-fashion that describe the general premise of the originating error.  More details can be found in the err object message.
-
-Use standard Python exception handling to detect and deal with errors.  It is generally recommended to handle specific errors first, then
-handle the general `files_sdk.error.Error` exception as a catch-all.
+Use standard Python exception handling to respond to these errors. Handle the specific exception classes that need their own response first. You can then catch `files_sdk.error.Error` to handle any remaining SDK or API exceptions.
 
 ```python title="Example Error Handling"
 import files_sdk
@@ -767,7 +743,7 @@ files_sdk.error.APIConnectionError -> files_sdk.error.Error -> Exception
 | `MissingParameterError`| An `InvalidRequestError`: a method parameter is missing |
 | `TransferPausedError`| A transfer stopped because its `pause_token` was paused; its `checkpoint` resumes it |
 | `FileMigrationError`| A copy or move that was waited for failed or was cancelled; its `migration`, when Files.com made one, says why |
-| `NotImplementedError`| The called method has not be implemented by the SDK |
+| `NotImplementedError`| The called method has not been implemented by the SDK |
 
 `APIConnectionError`, `DeadlineExceededError` and `OperationCancelledError` have `phase`, the step
 that failed, and `remote_outcome_unknown`, which is `True` when the request may already have
@@ -780,8 +756,7 @@ opened with `files_sdk.open()` raises `io.UnsupportedOperation` for what it cann
 
 #### API Errors
 
-API errors are errors returned by the Files.com API.  Each exception class inherits from an error group base class.
-The error group base class indicates a particular type of error.
+Each API exception class inherits from a base class for its error group. This lets you catch a specific error or handle the broader category through the group's base class.
 
 ```text title="Example API Exception Class Inheritance Structure"
 files_sdk.error.FolderAdminPermissionRequiredError -> files_sdk.error.NotAuthorizedError -> files_sdk.error.APIError -> files_sdk.error.Error -> Exception
@@ -1214,10 +1189,7 @@ client = files_sdk.Client(
 
 ## Pagination
 
-Certain API operations return lists of objects. When the number of objects in the list is large,
-the API will paginate the results.
-
-The Files.com Python SDK provides multiple ways to paginate through lists of objects.
+Some API operations divide large lists of results into pages. For those operations, the SDK returns one page at a time. You can use `auto_paging_iter` to iterate through all results, or request each subsequent page explicitly.
 
 ### Automatic Pagination
 
