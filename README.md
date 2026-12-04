@@ -164,7 +164,8 @@ client = files_sdk.Client(
 | Setting | Default | Meaning |
 | --- | --- | --- |
 | `api_key`, `session_id`, `session` | | The credential. With both, the API key is used. |
-| `workspace_id`, `language`, `headers` | | Sent with every API request. |
+| `workspace_id`, `language` | | Sent with every API request. |
+| `headers` | | Extra headers for integration metadata. |
 | `base_url` | `https://app.files.com` | Where the API is. See Base URL below. |
 | `open_timeout`, `read_timeout` | 30, 80 | Seconds to wait for a connection to each resolved address, and for each read. |
 | `max_network_retries` | 3 | Retries of a failed request; 0 sends it once. |
@@ -176,6 +177,9 @@ client = files_sdk.Client(
 | `http_session` | | Your own `requests.Session` to send through. |
 | `transfer_limiter`, `upload_tuning` | A limiter of its own, adaptive | See [Uploads](https://developers.files.com/python/overview/uploads). |
 | `region_policy`, `region_handler`, `region_development_origins` | `"automatic"` | See [Regional Relocation](https://developers.files.com/python/overview/regional-relocation). |
+
+Do not put API keys, passwords, or other credentials in `headers`. Use `api_key`, `session_id`,
+or `session` for Files.com authentication.
 
 [Retries and Timeouts](https://developers.files.com/python/overview/retries) and
 [Cancellation and Deadlines](https://developers.files.com/python/overview/cancellation) describe the timing settings.
@@ -335,12 +339,15 @@ values. An unknown option raises `InvalidParameterError` before anything is sent
 | --- | --- |
 | `api_key`, `session_id`, `session` | The credential to use. `session` is a logged-in `files_sdk.Session`. |
 | `workspace_id`, `language` | Sent with each API request. |
-| `headers` | Extra headers for API requests, merged with the client's. |
+| `headers` | Extra headers for integration metadata, merged with the client's. |
 | `source_ip` | The local address to send from. |
 | `open_timeout`, `read_timeout`, `max_network_retries` | See [Retries and Timeouts](/python/overview/retries). |
 | `request_timeout`, `deadline`, `cancel_token` | See [Cancellation and Deadlines](/python/overview/cancellation). |
 | `region_policy` | `"automatic"` or `"disabled"`. See [Regional Relocation](/python/overview/regional-relocation). |
 | `client` | For a module-level function, the client to run it with. |
+
+Do not put API keys, passwords, or other credentials in `headers`. Use `api_key`, `session_id`,
+or `session` for Files.com authentication.
 
 An API key given for a call is used instead of an inherited session, and a session instead of an
 inherited API key. When a client or the module settings have both, the API key is used, unless
@@ -1049,9 +1056,7 @@ Retries are logged at INFO with the reason and wait. [Uploads](/python/overview/
 
 ### Redirects, Credentials and Proxies
 
-`max_redirects` defaults to 30 per request. API credentials, Workspace and extra headers stay with the configured
-API origin. After a redirect changes scheme, host or port, only generic headers remain, even if it later returns.
-Signed transfer requests carry none of those API credentials; version-bound downloads have stricter redirect rules.
+`max_redirects` defaults to 30 per request. Version-bound downloads have stricter redirect rules.
 
 The SDK never uses `.netrc` credentials. It honors `HTTP_PROXY`, `HTTPS_PROXY`, `NO_PROXY`, `REQUESTS_CA_BUNDLE` and
 `CURL_CA_BUNDLE` unless `trust_env=False`. `proxies`, `verify` and `cert` behave as in `requests.Session`.
