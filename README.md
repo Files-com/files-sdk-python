@@ -848,6 +848,7 @@ files_sdk.error.FolderAdminPermissionRequiredError -> files_sdk.error.NotAuthori
 |`FilesAgentFailedAuthorizationError`|  `NotAuthorizedError` |
 |`FolderAdminOrBillingPermissionRequiredError`|  `NotAuthorizedError` |
 |`FolderAdminPermissionRequiredError`|  `NotAuthorizedError` |
+|`ForbiddenError`|  `NotAuthorizedError` |
 |`FullPermissionRequiredError`|  `NotAuthorizedError` |
 |`HistoryPermissionRequiredError`|  `NotAuthorizedError` |
 |`InAppAiAssistantUnavailableError`|  `NotAuthorizedError` |

@@ -160,7 +160,7 @@ The API sends each `Bundle` record as JSON, such as:
 * `password` (string): Password for this bundle.
 * `form_field_set_id` (int64): Id of Form Field Set to use with this bundle
 * `create_snapshot` (boolean): If true, create a snapshot of this bundle's contents.
-* `finalize_snapshot` (boolean): If true, finalize the snapshot of this bundle's contents. Note that `create_snapshot` must also be true.
+* `finalize_snapshot` (boolean): Has no effect. A Share Link's snapshot is always finalized when the link is created.
 * `watermark_attachment_file` (file): Preview watermark image applied to all bundle items.
 * `watermark_attachment_delete` (boolean): If true, will delete the file stored in watermark_attachment
 
@@ -262,7 +262,7 @@ files_sdk.bundle.create({
 * `create_snapshot` (boolean): If true, create a snapshot of this bundle's contents.
 * `dont_separate_submissions_by_folder` (boolean): Do not create subfolders for files uploaded to this share. Upload-only Share Links with non-recursive folder access require this to be true. If omitted on create, the API sets it to true for those links. Note: there are subtle security pitfalls with allowing anonymous uploads from multiple users to live in the same folder. We strongly discourage use of this option unless absolutely required.
 * `expires_at` (string): Explicit Bundle expiration date/time. If not set, the site-wide expiration setting may apply.
-* `finalize_snapshot` (boolean): If true, finalize the snapshot of this bundle's contents. Note that `create_snapshot` must also be true.
+* `finalize_snapshot` (boolean): Has no effect. A Share Link's snapshot is always finalized when the link is created.
 * `max_uses` (int64): Visitor limit configured for this Share Link. Null uses the Site-wide cap, if set. The configured limit cannot exceed the Site-wide cap.
 * `group_id` (int64): Owning group ID. If set, members of this group can view, edit, and share this Share Link.
 * `internal_name` (string): Internal name for identifying this Share Link.
@@ -361,7 +361,7 @@ files_sdk.bundle.update(id, {
 * `description` (string): Public description
 * `dont_separate_submissions_by_folder` (boolean): Do not create subfolders for files uploaded to this share. Upload-only Share Links with non-recursive folder access require this to be true. If omitted on create, the API sets it to true for those links. Note: there are subtle security pitfalls with allowing anonymous uploads from multiple users to live in the same folder. We strongly discourage use of this option unless absolutely required.
 * `expires_at` (string): Explicit Bundle expiration date/time. If not set, the site-wide expiration setting may apply.
-* `finalize_snapshot` (boolean): If true, finalize the snapshot of this bundle's contents. Note that `create_snapshot` must also be true.
+* `finalize_snapshot` (boolean): Has no effect. A Share Link's snapshot is always finalized when the link is created.
 * `inbox_id` (int64): ID of the associated inbox, if available.
 * `max_uses` (int64): Visitor limit configured for this Share Link. Null uses the Site-wide cap, if set. The configured limit cannot exceed the Site-wide cap.
 * `group_id` (int64): Owning group ID. If set, members of this group can view, edit, and share this Share Link.
@@ -490,7 +490,7 @@ bundle.update({
 * `description` (string): Public description
 * `dont_separate_submissions_by_folder` (boolean): Do not create subfolders for files uploaded to this share. Upload-only Share Links with non-recursive folder access require this to be true. If omitted on create, the API sets it to true for those links. Note: there are subtle security pitfalls with allowing anonymous uploads from multiple users to live in the same folder. We strongly discourage use of this option unless absolutely required.
 * `expires_at` (string): Explicit Bundle expiration date/time. If not set, the site-wide expiration setting may apply.
-* `finalize_snapshot` (boolean): If true, finalize the snapshot of this bundle's contents. Note that `create_snapshot` must also be true.
+* `finalize_snapshot` (boolean): Has no effect. A Share Link's snapshot is always finalized when the link is created.
 * `inbox_id` (int64): ID of the associated inbox, if available.
 * `max_uses` (int64): Visitor limit configured for this Share Link. Null uses the Site-wide cap, if set. The configured limit cannot exceed the Site-wide cap.
 * `group_id` (int64): Owning group ID. If set, members of this group can view, edit, and share this Share Link.
