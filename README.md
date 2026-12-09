@@ -1129,8 +1129,10 @@ hold:
 
 * The answer came straight from the operation's current API origin, over HTTPS with the certificate verified,
   not through a redirect or from file storage.
-* The host is a DNS name, as a bare name or an `https://` origin without a path, on the default
-  port, and not a local name such as `localhost` or an IP address.
+* The host is `files.com` or one of its subdomains, as a bare name or an `https://` origin
+  without a path, on the default port. That keeps a request's credentials and body within
+  Files.com. Any other origin, such as a custom domain, needs the `region_handler`'s approval, as
+  [Controlling Relocation](#controlling-relocation) describes.
 * `region_policy` is `"automatic"`, the default, and the `region_handler`, if any, allows it.
 * The request has a retry left. The move counts as one of its `max_network_retries`, like a retry
   after a failure, so with `0`, or once earlier failures have used them all, the operation raises
@@ -1147,9 +1149,10 @@ With `region_policy="disabled"`, for a client or a single call, the operation ra
 
 A `region_handler` is called with a `files_sdk.RegionRelocation` whose `original_origin` and
 `target_origin` are the hosts involved and whose `automatic` says whether the SDK would move on
-its own. It returns `True` to allow that, `False` to raise the error instead, or an `https://`
-origin to send the operation to, which it approves explicitly, even on another port. If it raises,
-the operation stops with its exception.
+its own, as it does to Files.com hosts. It returns `True` to keep that decision, `False` to raise
+the error instead, or an `https://` origin to send the operation to, which it approves explicitly.
+A handler approves a custom domain, another port or an IP address by returning its
+`target_origin`. If it raises, the operation stops with its exception.
 
 During automatic handling, an iPaaS integration can save an approved `target_origin` in the
 handler and use that address as `base_url` for later calls.
@@ -1158,13 +1161,15 @@ handler and use that address as `base_url` for later calls.
 import files_sdk
 
 try:
-  def only_our_domains(relocation):
-    return relocation.target_origin in ("https://files.example.com", "https://eu.files.example.com")
+  def approve_our_domains(relocation):
+    if relocation.target_origin in ("https://files.example.com", "https://eu.files.example.com"):
+      return relocation.target_origin
+    return relocation.automatic
 
   client = files_sdk.Client(
     api_key="YOUR_API_KEY",
     base_url="https://files.example.com",
-    region_handler=only_our_domains,
+    region_handler=approve_our_domains,
   )
 except files_sdk.error.NotAuthenticatedError as err:
   print(f"Authentication Error Occurred ({type(err).__name__}):", err)

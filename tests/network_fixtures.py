@@ -17,12 +17,14 @@ import unittest
 
 WAIT = 10  # Seconds a fixture waits for something that should be prompt.
 
-# Every test certificate names these hosts. Tests reach the example names
+# Every test certificate names these hosts. Tests reach them
 # through CONNECT proxies, never DNS.
 TLS_HOSTS = (
     "localhost",
     "app.example.com",
-    "eu.example.com",
+    "app.files.com",
+    "region.files.com",
+    "eu.files.com",
     "custom.example.net",
 )
 

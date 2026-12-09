@@ -18,7 +18,7 @@ from urllib3.exceptions import InsecureRequestWarning
 MISMATCH = "not-authenticated/lockout-region-mismatch"
 # Files.com's earlier answer, not JSON, which names the host in a header alone.
 PLAIN = b"You have connected to a URL that has different security settings than those required for your site."
-NAMED = {"Content-Type": "text/plain", "X-Files-Host": "eu.example.com"}
+NAMED = {"Content-Type": "text/plain", "X-Files-Host": "region.files.com"}
 
 
 def mismatch(host=None, error_type=MISMATCH):
@@ -36,7 +36,8 @@ def mismatch(host=None, error_type=MISMATCH):
 class TestRegionalRelocation(unittest.TestCase):
     """The site's configured API host, answering over verified TLS, can
     send one operation to the host the site requires. The test hosts are
-    reached through a CONNECT proxy, never DNS."""
+    reached through a CONNECT proxy, never DNS, and every host but the
+    issuer's reaches the region server."""
 
     def setUp(self):
         self.authority = TestAuthority.create(self)
@@ -44,18 +45,14 @@ class TestRegionalRelocation(unittest.TestCase):
         self.region = start_loopback_api(self, tls=self.authority)
         self.proxy = ConnectProxy(
             self,
-            routes={
-                "app.example.com:443": self.issuer.port,
-                "eu.example.com:443": self.region.port,
-                "eu.example.com:8443": self.region.port,
-                "custom.example.net:443": self.region.port,
-            },
+            target_port=self.region.port,
+            routes={"app.files.com:443": self.issuer.port},
         )
 
     def client(self, **settings):
         client = files_sdk.Client(
             api_key="sitekey",
-            base_url="https://app.example.com",
+            base_url="https://app.files.com",
             verify=self.authority.ca,
             proxies={"https": self.proxy.url},
             **settings,
@@ -68,9 +65,9 @@ class TestRegionalRelocation(unittest.TestCase):
     ):
         client = self.client()
         self.issuer.reply_json(
-            mismatch("eu.example.com"),
+            mismatch("region.files.com"),
             status=403,
-            headers={"X-Files-Host": "eu.example.com"},
+            headers={"X-Files-Host": "region.files.com"},
         )
         self.region.reply_json({"id": 1, "name": "Pat"})
         self.region.reply_json({"id": 1, "name": "Robin"})
@@ -95,16 +92,16 @@ class TestRegionalRelocation(unittest.TestCase):
         self,
     ):
         for body, header, target in (
-            (mismatch(None), "eu.example.com", "eu.example.com:443"),
+            (mismatch(None), "region.files.com", "region.files.com:443"),
             (
                 {**mismatch(None), "data": {"host": None}},
-                "https://eu.example.com",
-                "eu.example.com:443",
+                "https://region.files.com",
+                "region.files.com:443",
             ),
             (
-                mismatch("custom.example.net"),
-                "eu.example.com",
-                "custom.example.net:443",
+                mismatch("eu.files.com"),
+                "custom.example.net",
+                "eu.files.com:443",
             ),
         ):
             with self.subTest(body=body.get("data"), header=header):
@@ -122,11 +119,11 @@ class TestRegionalRelocation(unittest.TestCase):
                 )
                 self.region.requests.clear()
 
-    def test_full_https_origins_and_custom_domains_are_followed(self):
+    def test_full_https_origins_are_followed(self):
         client = self.client()
         for host, target in (
-            ("https://custom.example.net/", "custom.example.net:443"),
-            ("https://EU.example.com", "eu.example.com:443"),
+            ("https://eu.files.com/", "eu.files.com:443"),
+            ("https://REGION.files.com", "region.files.com:443"),
         ):
             with self.subTest(host=host):
                 self.issuer.reply_json(mismatch(host), status=403)
@@ -142,17 +139,20 @@ class TestRegionalRelocation(unittest.TestCase):
         client = self.client()
         for body in (
             mismatch(None),
-            mismatch({"nested": "eu.example.com"}),
+            mismatch({"nested": "region.files.com"}),
             mismatch(""),
-            mismatch("https://user@eu.example.com"),
-            mismatch("https://eu.example.com/other/path"),
-            mismatch("https://eu.example.com?next=1"),
-            mismatch("http://eu.example.com"),
-            mismatch("eu.example.com:8443"),
+            mismatch("https://user@region.files.com"),
+            mismatch("https://region.files.com/other/path"),
+            mismatch("https://region.files.com?next=1"),
+            mismatch("http://region.files.com"),
+            mismatch("region.files.com:8443"),
+            mismatch("region.example.com"),
+            mismatch("evilfiles.com"),
+            mismatch("files.com.example.com"),
             mismatch("127.0.0.1"),
             mismatch("files.localhost"),
-            mismatch("eu.example.com\\@evil.example"),
-            mismatch("app.example.com"),
+            mismatch("region.files.com\\@evil.example"),
+            mismatch("app.files.com"),
             mismatch("https://["),
         ):
             with self.subTest(host=body.get("data")):
@@ -162,12 +162,12 @@ class TestRegionalRelocation(unittest.TestCase):
                     client.user.list()
 
                 self.assertEqual(body.get("data"), caught.exception.data)
-        named = {"X-Files-Host": "eu.example.com"}
+        named = {"X-Files-Host": "region.files.com"}
         for status, body, headers in (
             # A host in data.host is used even when it cannot be followed.
-            (403, mismatch("http://eu.example.com"), named),
-            (403, {**mismatch(None), "data": "eu.example.com"}, named),
-            (403, mismatch(None), {"X-Files-Host": "eu.example.com:8443"}),
+            (403, mismatch("http://region.files.com"), named),
+            (403, {**mismatch(None), "data": "region.files.com"}, named),
+            (403, mismatch(None), {"X-Files-Host": "region.files.com:8443"}),
             # Only Files.com's 403 answer relocates.
             (401, mismatch(None), named),
         ):
@@ -179,7 +179,7 @@ class TestRegionalRelocation(unittest.TestCase):
                 with self.assertRaises(LockoutRegionMismatchError):
                     client.user.list()
         self.issuer.reply_json(
-            mismatch("eu.example.com", "not-authenticated/lockout-region"),
+            mismatch("region.files.com", "not-authenticated/lockout-region"),
             status=403,
         )
         with self.assertRaises(APIError):
@@ -200,7 +200,7 @@ class TestRegionalRelocation(unittest.TestCase):
 
         self.client().user.list()
 
-        self.assertEqual("eu.example.com:443", self.proxy.targets[-1])
+        self.assertEqual("region.files.com:443", self.proxy.targets[-1])
         self.assertEqual(
             ["/users"], [request.path for request in self.issuer.requests]
         )
@@ -239,7 +239,7 @@ class TestRegionalRelocation(unittest.TestCase):
             (error.http_status, error.error_type, error.data),
         )
         self.assertEqual(
-            (PLAIN.decode(), "eu.example.com"),
+            (PLAIN.decode(), "region.files.com"),
             (error.http_body, error.headers["X-Files-Host"]),
         )
         self.assertEqual("HTTP 403 " + PLAIN.decode(), str(error))
@@ -253,11 +253,11 @@ class TestRegionalRelocation(unittest.TestCase):
         # Never a second move.
         self.issuer.reply(403, PLAIN, NAMED)
         self.region.reply(
-            403, PLAIN, {**NAMED, "X-Files-Host": "custom.example.net"}
+            403, PLAIN, {**NAMED, "X-Files-Host": "eu.files.com"}
         )
         with self.assertRaises(LockoutRegionMismatchError):
             self.client().user.list()
-        self.assertEqual("eu.example.com:443", self.proxy.targets[-1])
+        self.assertEqual("region.files.com:443", self.proxy.targets[-1])
         # Never from an answer reached through a redirect.
         self.issuer.reply(
             302,
@@ -273,8 +273,8 @@ class TestRegionalRelocation(unittest.TestCase):
 
     def test_a_second_mismatch_raises_instead_of_moving_again(self):
         client = self.client()
-        self.issuer.reply_json(mismatch("eu.example.com"), status=403)
-        self.region.reply_json(mismatch("custom.example.net"), status=403)
+        self.issuer.reply_json(mismatch("region.files.com"), status=403)
+        self.region.reply_json(mismatch("eu.files.com"), status=403)
 
         with self.assertRaises(LockoutRegionMismatchError):
             client.user.list()
@@ -289,21 +289,21 @@ class TestRegionalRelocation(unittest.TestCase):
             # No retries: one attempt, and the named host is not tried.
             (
                 0,
-                [(403, mismatch("eu.example.com"))],
+                [(403, mismatch("region.files.com"))],
                 [],
                 LockoutRegionMismatchError,
             ),
             # A failure used the only retry before the mismatch arrived.
             (
                 1,
-                [(503, busy), (403, mismatch("eu.example.com"))],
+                [(503, busy), (403, mismatch("region.files.com"))],
                 [],
                 LockoutRegionMismatchError,
             ),
             # The move uses the last retry, so a failure there is final.
             (
                 2,
-                [(503, busy), (403, mismatch("eu.example.com"))],
+                [(503, busy), (403, mismatch("region.files.com"))],
                 [(503, busy)],
                 APIError,
             ),
@@ -359,7 +359,9 @@ class TestRegionalRelocation(unittest.TestCase):
         )
         for settings, options, moves in cases:
             with self.subTest(settings=settings, options=options):
-                self.issuer.reply_json(mismatch("eu.example.com"), status=403)
+                self.issuer.reply_json(
+                    mismatch("region.files.com"), status=403
+                )
                 self.region.reply_json([])
                 client = self.client(**settings)
                 if moves:
@@ -370,35 +372,47 @@ class TestRegionalRelocation(unittest.TestCase):
                     ) as caught:
                         client.user.list({}, options)
                     self.assertEqual(
-                        {"host": "eu.example.com"}, caught.exception.data
+                        {"host": "region.files.com"}, caught.exception.data
                     )
                 self.assertEqual(1 if moves else 0, len(self.region.requests))
                 self.region.requests.clear()
                 self.region.responses.clear()
         [event] = events
         self.assertEqual(
-            ("https://app.example.com", "https://eu.example.com", True),
+            ("https://app.files.com", "https://region.files.com", True),
             (event.original_origin, event.target_origin, event.automatic),
         )
         self.assertNotIn("sitekey", repr(event))
 
-    def test_a_handler_can_approve_a_port_and_its_errors_stop_the_operation(
+    def test_a_handler_can_approve_a_custom_domain_or_port_and_its_errors_stop_the_operation(
         self,
     ):
-        self.issuer.reply_json(mismatch("eu.example.com:8443"), status=403)
-        self.region.reply_json([])
-        self.client(
-            region_handler=lambda event: event.target_origin
-        ).user.list()
-        self.assertEqual("eu.example.com:8443", self.proxy.targets[-1])
+        events = []
+
+        def approve(event):
+            events.append(event)
+            return event.target_origin
+
+        for host, target in (
+            ("custom.example.net", "custom.example.net:443"),
+            ("region.files.com:8443", "region.files.com:8443"),
+        ):
+            with self.subTest(host=host):
+                self.issuer.reply_json(mismatch(host), status=403)
+                self.region.reply_json([])
+
+                self.client(region_handler=approve).user.list()
+
+                self.assertEqual(target, self.proxy.targets[-1])
+        self.assertEqual([False, False], [event.automatic for event in events])
 
         def refuse(event):
             raise RuntimeError("not today")
 
-        self.issuer.reply_json(mismatch("eu.example.com"), status=403)
+        self.issuer.reply_json(mismatch("region.files.com"), status=403)
         with self.assertRaises(RuntimeError):
             self.client(region_handler=refuse).user.list()
-        self.assertEqual(1, len(self.region.requests))
+        self.assertEqual(2, len(self.region.requests))
 
     def test_an_unverified_issuer_moves_only_for_an_exact_development_pair(
         self,
@@ -436,20 +450,20 @@ class TestRegionalRelocation(unittest.TestCase):
         for unverified in (
             files_sdk.Client(
                 api_key="sitekey",
-                base_url="https://app.example.com",
+                base_url="https://app.files.com",
                 verify=False,
                 proxies={"https": self.proxy.url},
             ),
             files_sdk.Client(
                 api_key="sitekey",
-                base_url="https://app.example.com",
+                base_url="https://app.files.com",
                 http_session=empty,
             ),
         ):
             self.addCleanup(unverified.close)
             for answer in (
                 lambda: self.issuer.reply_json(
-                    mismatch("eu.example.com"), status=403
+                    mismatch("region.files.com"), status=403
                 ),
                 lambda: self.issuer.reply(403, PLAIN, NAMED),
             ):
@@ -464,11 +478,11 @@ class TestRegionalRelocation(unittest.TestCase):
 
     def test_storage_answers_never_relocate(self):
         storage = start_loopback_api(self, tls=self.authority)
-        storage.reply_json(mismatch("eu.example.com"), status=403)
+        storage.reply_json(mismatch("region.files.com"), status=403)
         storage.reply(403, PLAIN, NAMED)
         client = files_sdk.Client(
             api_key="sitekey",
-            base_url="https://app.example.com",
+            base_url="https://app.files.com",
             verify=self.authority.ca,
         )
         self.addCleanup(client.close)

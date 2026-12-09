@@ -17,9 +17,12 @@ all of these hold:
   with (or had already moved the operation to), over HTTPS with certificate
   verification. An answer reached through a redirect, from storage, or over
   plain HTTP or unverified TLS carries no such authority.
-- The host is a DNS host name, optionally as an https:// origin with no
-  path, and not the origin the request went to. It uses the default port and
-  is not a local development name such as localhost or an IP address.
+- The host is files.com or one of its subdomains, as a bare host name or an
+  https:// origin with no path, on the default port, and not the origin the
+  request went to. That keeps a request's credentials and body within
+  Files.com. Any other https origin, such as a custom domain, another port
+  or an IP address, needs the region_handler's approval: the handler
+  returns that origin.
 - The client's region_policy is "automatic" and its region_handler, if it
   has one, allows it.
 - The request has a retry left: the move counts against the same
@@ -30,7 +33,6 @@ list and the models it returns, and never changes the client.
 """
 
 import dataclasses
-import ipaddress
 import re
 from urllib.parse import urlsplit, urlunsplit
 
@@ -43,17 +45,6 @@ HOST_HEADER = "X-Files-Host"
 # How Files.com's plain-text mismatch answer starts, exactly.
 PLAIN_MISMATCH = b"You have connected to a URL"
 
-# Names that only resolve on a developer's machine or network. They need an
-# explicit region_development_origins pair.
-_LOCAL_SUFFIXES = (
-    "localhost",
-    "test",
-    "local",
-    "internal",
-    "invalid",
-    "example",
-    "home.arpa",
-)
 _UNSAFE = re.compile(r"[\x00-\x20\x7f\\]")
 
 
@@ -64,11 +55,13 @@ class RegionRelocation:
     original_origin is the origin that answered, and target_origin the one
     its answer names, both as ``https://host`` or ``https://host:port``.
     automatic says whether the SDK would move the operation without a
-    handler. The handler returns True to allow that, False or None to
-    refuse it (the operation then raises the LockoutRegionMismatchError),
-    or an origin to send the operation to instead, which it approves
-    explicitly, even with a nondefault port. It is never given
-    credentials.
+    handler, as it does to files.com and its subdomains on the default
+    port. The handler returns True to keep that decision, False or None to
+    refuse the move (the operation then raises the
+    LockoutRegionMismatchError), or an https origin to send the operation
+    to instead, which it approves explicitly. Returning target_origin
+    approves a custom domain, another port or an IP address. It is never
+    given credentials.
     """
 
     original_origin: str
@@ -103,16 +96,11 @@ class Origin(tuple[str, str, int]):
         return "{}://{}:{}".format(self.scheme, host, self.port)
 
     @property
-    def is_local(self):
-        try:
-            ipaddress.ip_address(self.host)
-            return True
-        except ValueError:
-            pass
-        host = self.host.rstrip(".")
-        return "." not in host or any(
-            host == suffix or host.endswith("." + suffix)
-            for suffix in _LOCAL_SUFFIXES
+    def is_files_com(self):
+        return (
+            self.scheme == "https"
+            and self.port == 443
+            and (self.host == "files.com" or self.host.endswith(".files.com"))
         )
 
 
@@ -272,7 +260,7 @@ def relocation(context, response, *, trusted_issuer):
         None,
     )
     trusted = issuer.scheme == "https" and trusted_issuer
-    automatic = trusted and target.port == 443 and not target.is_local
+    automatic = trusted and target.is_files_com
     destination = development or (target if automatic else None)
 
     handler = context.region_handler
