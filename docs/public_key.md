@@ -14,6 +14,8 @@ The API sends each `PublicKey` record as JSON, such as:
   "expired": true,
   "fingerprint": "43:51:43:a1:b5:fc:8b:b7:0a:3a:a9:b1:0f:66:73:a8",
   "fingerprint_sha256": "V5Q5t/ghT3R8Tol5GX9385bzmpygWVRnLuI9EXNrjCX",
+  "key_type": "ssh-rsa",
+  "key_size": 4096,
   "status": "complete",
   "last_login_at": "2000-01-01T01:00:00Z",
   "generated_private_key": "example",
@@ -31,6 +33,8 @@ The API sends each `PublicKey` record as JSON, such as:
 * `expired` (boolean): Is this public key expired?
 * `fingerprint` (string): Public key fingerprint (MD5)
 * `fingerprint_sha256` (string): Public key fingerprint (SHA256)
+* `key_type` (string): SSH public key type. Not available while a key is being generated or if the key cannot be parsed.
+* `key_size` (int64): SSH public key size in bits. Not available while a key is being generated or if the key cannot be parsed.
 * `status` (string): Only returned when generating keys. Can be invalid, not_generated, generating, complete
 * `last_login_at` (date-time): Key's most recent login time via SFTP
 * `generated_private_key` (string): Available for 60 minutes after key creation, only to the API key or login session that requested generation.

@@ -32,6 +32,8 @@ class PublicKey:
         expired: boolean - Is this public key expired?
         fingerprint: string - Public key fingerprint (MD5)
         fingerprint_sha256: string - Public key fingerprint (SHA256)
+        key_type: string - SSH public key type. Not available while a key is being generated or if the key cannot be parsed.
+        key_size: int64 - SSH public key size in bits. Not available while a key is being generated or if the key cannot be parsed.
         status: string - Only returned when generating keys. Can be invalid, not_generated, generating, complete
         last_login_at: date-time - Key's most recent login time via SFTP
         generated_private_key: string - Available for 60 minutes after key creation, only to the API key or login session that requested generation.
@@ -54,6 +56,8 @@ class PublicKey:
         "expired": None,  # boolean - Is this public key expired?
         "fingerprint": None,  # string - Public key fingerprint (MD5)
         "fingerprint_sha256": None,  # string - Public key fingerprint (SHA256)
+        "key_type": None,  # string - SSH public key type. Not available while a key is being generated or if the key cannot be parsed.
+        "key_size": None,  # int64 - SSH public key size in bits. Not available while a key is being generated or if the key cannot be parsed.
         "status": None,  # string - Only returned when generating keys. Can be invalid, not_generated, generating, complete
         "last_login_at": None,  # date-time - Key's most recent login time via SFTP
         "generated_private_key": None,  # string - Available for 60 minutes after key creation, only to the API key or login session that requested generation.
@@ -78,6 +82,8 @@ class PublicKey:
     expired: bool | None
     fingerprint: str | None
     fingerprint_sha256: str | None
+    key_type: str | None
+    key_size: int | None
     status: str | None
     last_login_at: str | None
     generated_private_key: str | None
