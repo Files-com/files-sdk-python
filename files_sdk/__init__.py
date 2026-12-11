@@ -39,6 +39,9 @@ from files_sdk.models import (
 from files_sdk.models import (
     automation_execution_node as automation_execution_node,
 )
+from files_sdk.models import (
+    automation_form_filler_preview as automation_form_filler_preview,
+)
 from files_sdk.models import automation_log as automation_log
 from files_sdk.models import automation_run as automation_run
 from files_sdk.models import automation_version as automation_version
@@ -244,6 +247,9 @@ from files_sdk.models.automation_authoring_schema import (
 )
 from files_sdk.models.automation_execution_node import (
     AutomationExecutionNode as AutomationExecutionNode,
+)
+from files_sdk.models.automation_form_filler_preview import (
+    AutomationFormFillerPreview as AutomationFormFillerPreview,
 )
 from files_sdk.models.automation_log import AutomationLog as AutomationLog
 from files_sdk.models.automation_run import AutomationRun as AutomationRun
@@ -511,7 +517,7 @@ source_ip = None
 workspace_id = None
 base_url = "https://app.files.com"
 base_path = "api/rest/v1"
-version = "2.0.68"
+version = "2.0.69"
 
 __version__ = version
 

@@ -31,6 +31,9 @@ from files_sdk.models.automation_authoring_schema import (
     AutomationAuthoringSchema,
 )
 from files_sdk.models.automation_execution_node import AutomationExecutionNode
+from files_sdk.models.automation_form_filler_preview import (
+    AutomationFormFillerPreview,
+)
 from files_sdk.models.automation_log import AutomationLog
 from files_sdk.models.automation_run import AutomationRun
 from files_sdk.models.automation_version import AutomationVersion

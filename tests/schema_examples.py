@@ -21,6 +21,7 @@ PLACEHOLDERS: dict[str, set[str]] = {
         "item_refs",
         "item_values",
     },
+    "AutomationFormFillerPreview": {"fields"},
     "AutomationRun": {"definition", "application_actions", "node_states"},
     "AutomationVersion": {"definition", "application_actions"},
     "Behavior": {"value"},

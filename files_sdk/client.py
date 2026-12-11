@@ -45,6 +45,9 @@ from files_sdk.models.as2_outgoing_message import As2OutgoingMessageResource
 from files_sdk.models.as2_partner import As2PartnerResource
 from files_sdk.models.as2_station import As2StationResource
 from files_sdk.models.automation import AutomationResource
+from files_sdk.models.automation_form_filler_preview import (
+    AutomationFormFillerPreviewResource,
+)
 from files_sdk.models.automation_log import AutomationLogResource
 from files_sdk.models.automation_run import AutomationRunResource
 from files_sdk.models.automation_version import AutomationVersionResource
@@ -511,6 +514,13 @@ class Client:
     def automation(self) -> AutomationResource:
         """Automation operations that use this client."""
         return AutomationResource(self)
+
+    @property
+    def automation_form_filler_preview(
+        self,
+    ) -> AutomationFormFillerPreviewResource:
+        """AutomationFormFillerPreview operations that use this client."""
+        return AutomationFormFillerPreviewResource(self)
 
     @property
     def automation_log(self) -> AutomationLogResource:
