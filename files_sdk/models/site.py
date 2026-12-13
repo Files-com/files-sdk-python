@@ -192,7 +192,7 @@ class Site:
         smtp_port: int64 - SMTP server port
         smtp_ssl: string - Custom SMTP encryption mode: if_available (default) uses STARTTLS when offered and otherwise sends credentials and messages unencrypted. A certificate-verified STARTTLS connection automatically changes if_available to require unless smtp_ssl is managed by a parent policy. require requires STARTTLS before authentication; require_implicit uses TLS from connection start; never disables TLS. TLS verifies the server certificate against smtp_address. Encryption is never automatically downgraded.
         smtp_username: string - SMTP server username
-        session_expiry_minutes: int64 - Session expiry in minutes
+        session_expiry_minutes: int64 - Session expiry in minutes, from 15 to 10080. Set to null to use the default.
         snapshot_sharing_enabled: boolean - Allow snapshot share links creation
         ftp_tls_session_reuse_required: boolean - Require TLS-protected FTP data connections to reuse the control connection TLS session? Applies to all workspaces.
         ssl_required: boolean - Is SSL required? Disabling this is insecure.
@@ -392,7 +392,7 @@ class Site:
         "smtp_port": None,  # int64 - SMTP server port
         "smtp_ssl": None,  # string - Custom SMTP encryption mode: if_available (default) uses STARTTLS when offered and otherwise sends credentials and messages unencrypted. A certificate-verified STARTTLS connection automatically changes if_available to require unless smtp_ssl is managed by a parent policy. require requires STARTTLS before authentication; require_implicit uses TLS from connection start; never disables TLS. TLS verifies the server certificate against smtp_address. Encryption is never automatically downgraded.
         "smtp_username": None,  # string - SMTP server username
-        "session_expiry_minutes": None,  # int64 - Session expiry in minutes
+        "session_expiry_minutes": None,  # int64 - Session expiry in minutes, from 15 to 10080. Set to null to use the default.
         "snapshot_sharing_enabled": None,  # boolean - Allow snapshot share links creation
         "ftp_tls_session_reuse_required": None,  # boolean - Require TLS-protected FTP data connections to reuse the control connection TLS session? Applies to all workspaces.
         "ssl_required": None,  # boolean - Is SSL required?  Disabling this is insecure.
@@ -778,7 +778,7 @@ class SiteResource:
         file_activity_events_enabled - boolean - If true, file operations produce file_action.activity.v1 EventChannel events in all workspaces. Defaults to false; subscription filters and workspace access still control delivery.
         username_display - string - How usernames are displayed in the web UI. Can be `username_only`, `full_name_only`, `full_name_username`, `full_name_company`, or `full_name_username_company`.
         integration_centric_remote_server_admin_access - string - Administrator access to user-owned Remote Servers in every Workspace: always_visible (default), never_visible, user_choice_default_visible, or user_choice_default_personal. Forced modes override owner preferences; choice modes use the preference or their default.
-        session_expiry_minutes - int64 - Session expiry in minutes
+        session_expiry_minutes - int64 - Session expiry in minutes, from 15 to 10080. Set to null to use the default.
         legacy_pairing_enabled - boolean - Allow legacy app pairing in all workspaces? Disabled for new sites; existing sites remain enabled until changed. Disabling blocks new pairing exchanges without revoking existing app credentials or affecting OAuth sign-in. Site administrators can re-enable it.
         ssl_required - boolean - Is SSL required?  Disabling this is insecure.
         ftp_tls_session_reuse_required - boolean - Require TLS-protected FTP data connections to reuse the control connection TLS session? Applies to all workspaces.
@@ -2152,7 +2152,7 @@ def update(
     file_activity_events_enabled - boolean - If true, file operations produce file_action.activity.v1 EventChannel events in all workspaces. Defaults to false; subscription filters and workspace access still control delivery.
     username_display - string - How usernames are displayed in the web UI. Can be `username_only`, `full_name_only`, `full_name_username`, `full_name_company`, or `full_name_username_company`.
     integration_centric_remote_server_admin_access - string - Administrator access to user-owned Remote Servers in every Workspace: always_visible (default), never_visible, user_choice_default_visible, or user_choice_default_personal. Forced modes override owner preferences; choice modes use the preference or their default.
-    session_expiry_minutes - int64 - Session expiry in minutes
+    session_expiry_minutes - int64 - Session expiry in minutes, from 15 to 10080. Set to null to use the default.
     legacy_pairing_enabled - boolean - Allow legacy app pairing in all workspaces? Disabled for new sites; existing sites remain enabled until changed. Disabling blocks new pairing exchanges without revoking existing app credentials or affecting OAuth sign-in. Site administrators can re-enable it.
     ssl_required - boolean - Is SSL required?  Disabling this is insecure.
     ftp_tls_session_reuse_required - boolean - Require TLS-protected FTP data connections to reuse the control connection TLS session? Applies to all workspaces.
