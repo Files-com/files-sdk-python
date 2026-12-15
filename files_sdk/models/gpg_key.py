@@ -31,6 +31,8 @@ class GpgKey:
         partner_id: int64 - Partner ID who owns this GPG Key, if applicable.
         partner_name: string - Name of the Partner who owns this GPG Key, if applicable.
         user_id: int64 - User ID who owns this GPG Key, if applicable.
+        status: string - Key generation status. Only returned for generated keys.
+        status_message: string - Key generation error message. Only returned for generated keys.
         public_key_md5: string - MD5 hash of the GPG public key
         private_key_md5: string - MD5 hash of the GPG private key.
         generated_public_key: string - GPG public key
@@ -43,6 +45,7 @@ class GpgKey:
         generate_keypair: boolean - If true, generate a new GPG key pair. Can not be used with `public_key`/`private_key`
         generate_full_name: string - Full name of the key owner. Used for the generation of the key. Will be ignored if `generate_keypair` is false.
         generate_email: string - Email address of the key owner. Used for the generation of the key. Will be ignored if `generate_keypair` is false.
+        generate_key_type: string - Type of key pair to generate. `rsa` is an RSA-4096 key pair and is the default. `gnupg_hybrid` is a GnuPG post-quantum key pair with an ML-KEM hybrid encryption subkey. `rfc9980` is an RFC 9980 post-quantum key pair with an ML-KEM-768+X25519 encryption subkey. Used for the generation of the key. Will be ignored if `generate_keypair` is false.
     """
 
     default_attributes = {
@@ -53,6 +56,8 @@ class GpgKey:
         "partner_id": None,  # int64 - Partner ID who owns this GPG Key, if applicable.
         "partner_name": None,  # string - Name of the Partner who owns this GPG Key, if applicable.
         "user_id": None,  # int64 - User ID who owns this GPG Key, if applicable.
+        "status": None,  # string - Key generation status. Only returned for generated keys.
+        "status_message": None,  # string - Key generation error message. Only returned for generated keys.
         "public_key_md5": None,  # string - MD5 hash of the GPG public key
         "private_key_md5": None,  # string - MD5 hash of the GPG private key.
         "generated_public_key": None,  # string - GPG public key
@@ -65,6 +70,7 @@ class GpgKey:
         "generate_keypair": None,  # boolean - If true, generate a new GPG key pair. Can not be used with `public_key`/`private_key`
         "generate_full_name": None,  # string - Full name of the key owner. Used for the generation of the key. Will be ignored if `generate_keypair` is false.
         "generate_email": None,  # string - Email address of the key owner. Used for the generation of the key. Will be ignored if `generate_keypair` is false.
+        "generate_key_type": None,  # string - Type of key pair to generate. `rsa` is an RSA-4096 key pair and is the default. `gnupg_hybrid` is a GnuPG post-quantum key pair with an ML-KEM hybrid encryption subkey. `rfc9980` is an RFC 9980 post-quantum key pair with an ML-KEM-768+X25519 encryption subkey. Used for the generation of the key. Will be ignored if `generate_keypair` is false.
     }
 
     # Declared for type checkers and editors: the type the API sends each
@@ -77,6 +83,8 @@ class GpgKey:
     partner_id: int | None
     partner_name: str | None
     user_id: int | None
+    status: str | None
+    status_message: str | None
     public_key_md5: str | None
     private_key_md5: str | None
     generated_public_key: str | None
@@ -89,6 +97,7 @@ class GpgKey:
     generate_keypair: bool | None
     generate_full_name: str | None
     generate_email: str | None
+    generate_key_type: str | None
 
     # The client and settings this object's operations use: those of the
     # operation or client that made it, or the module's when it starts an
@@ -345,6 +354,7 @@ class GpgKeyResource:
         generate_keypair - boolean - If true, generate a new GPG key pair. Can not be used with `public_key`/`private_key`
         generate_full_name - string - Full name of the key owner. Used for the generation of the key. Will be ignored if `generate_keypair` is false.
         generate_email - string - Email address of the key owner. Used for the generation of the key. Will be ignored if `generate_keypair` is false.
+        generate_key_type - string - Type of key pair to generate. `rsa` is an RSA-4096 key pair and is the default. `gnupg_hybrid` is a GnuPG post-quantum key pair with an ML-KEM hybrid encryption subkey. `rfc9980` is an RFC 9980 post-quantum key pair with an ML-KEM-768+X25519 encryption subkey. Used for the generation of the key. Will be ignored if `generate_keypair` is false.
         """
         params = copy_params(params)
         if "user_id" in params and (
@@ -411,6 +421,12 @@ class GpgKeyResource:
         ):
             raise InvalidParameterError(
                 "Bad parameter: generate_email must be an str"
+            )
+        if "generate_key_type" in params and not isinstance(
+            params["generate_key_type"], str
+        ):
+            raise InvalidParameterError(
+                "Bad parameter: generate_key_type must be an str"
             )
         if "name" not in params:
             raise MissingParameterError("Parameter missing: name")
@@ -591,6 +607,7 @@ def create(
     generate_keypair - boolean - If true, generate a new GPG key pair. Can not be used with `public_key`/`private_key`
     generate_full_name - string - Full name of the key owner. Used for the generation of the key. Will be ignored if `generate_keypair` is false.
     generate_email - string - Email address of the key owner. Used for the generation of the key. Will be ignored if `generate_keypair` is false.
+    generate_key_type - string - Type of key pair to generate. `rsa` is an RSA-4096 key pair and is the default. `gnupg_hybrid` is a GnuPG post-quantum key pair with an ML-KEM hybrid encryption subkey. `rfc9980` is an RFC 9980 post-quantum key pair with an ML-KEM-768+X25519 encryption subkey. Used for the generation of the key. Will be ignored if `generate_keypair` is false.
     """
     return _legacy_resource.create(params, options)
 
