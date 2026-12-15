@@ -58,7 +58,11 @@ from files_sdk.error import (
     TransferPausedError,
 )
 from files_sdk.lifetime import CancellationToken, Lifetime
-from files_sdk.localfs import Directory
+from files_sdk.localfs import (
+    Directory,
+    check_download_destination,
+    is_windows_device_name,
+)
 import files_sdk.download as downloads
 import files_sdk.path_util as path_util
 import files_sdk.upload as uploads
@@ -1003,9 +1007,11 @@ class _LocalTree:
                     relative
                 )
             )
-        if sys.platform == "win32" and any(":" in part for part in parts):
+        if sys.platform == "win32" and any(
+            ":" in part or is_windows_device_name(part) for part in parts
+        ):
             raise InvalidParameterError(
-                "The remote name {!r} cannot be a local file name".format(
+                'The remote name "{}" is not a valid file name on this computer'.format(
                     relative
                 )
             )
@@ -1114,7 +1120,15 @@ def _remote_items(operation, remote_root, tree) -> Iterator[_Item]:
 def _given_downloads(files) -> Iterator[_Item]:
     for pair in files:
         remote, local = _pair(pair, "files to download")
-        remote, local = path_util.normalize(remote), os.path.abspath(local)
+        remote = path_util.normalize(remote)
+        try:
+            check_download_destination(local)
+        except InvalidParameterError as error:
+            yield _Item(
+                "skip", _pair_name(remote, local), local, remote, error=error
+            )
+            continue
+        local = os.path.abspath(local)
         yield _Item("file", _pair_name(remote, local), local, remote)
 
 
@@ -1185,6 +1199,7 @@ def download_directory(
 ) -> TransferResult:
     """Download the files and folders under remote_path into the local
     directory local_path, which is created if need be."""
+    check_download_destination(local_path)
     local_root = os.path.abspath(os.fspath(local_path))
     remote_root = path_util.normalize(remote_path or "")
     job = _new_job(

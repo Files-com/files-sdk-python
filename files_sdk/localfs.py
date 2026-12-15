@@ -37,6 +37,7 @@ import ctypes
 import ctypes.util
 import errno
 import os
+import re
 import stat
 import struct
 import sys
@@ -44,6 +45,7 @@ import threading
 import uuid
 
 from files_sdk import access
+from files_sdk.error import InvalidParameterError
 
 ANCHORED = (
     os.open in os.supports_dir_fd
@@ -65,9 +67,51 @@ _CLOEXEC = getattr(os, "O_CLOEXEC", 0)
 PRIVATE_PREFIX = ".files_sdk-"
 """How the SDK's private directories are named: this, then 32 hex digits."""
 
+# A name Windows reserves for a device, in any case, with any spaces after
+# it, then anything after a dot or a colon, such as the extension in NUL.txt.
+# The same pattern is in every Files.com SDK.
+_WINDOWS_DEVICE_NAME = re.compile(
+    r"(?:CON|PRN|AUX|NUL|CONIN\$|CONOUT\$|(?:COM|LPT)[0-9\u00b9\u00b2\u00b3]) *([.:].*)?",
+    re.IGNORECASE | re.ASCII | re.DOTALL,
+)
+
+
+def is_windows_device_name(name):
+    """Whether Windows reserves name for a device, such as NUL, CON or
+    COM1, in any folder."""
+    # A bare device name is always a device. Anything after it, such as the
+    # extension in NUL.txt, makes it a device on some Windows versions and a
+    # file on others, so Windows decides those names: it resolves a device to
+    # a \\.\ path.
+    match = _WINDOWS_DEVICE_NAME.fullmatch(name)
+    if match is None:
+        return False
+    return match.group(1) is None or os.path.abspath(name).startswith(
+        "\\\\.\\"
+    )
+
+
+def check_download_destination(local_path):
+    """Raise InvalidParameterError if, on Windows, local_path ends in a
+    device name, so that a download to it would write to the device in
+    place of a file."""
+    if os.name != "nt":
+        return
+    path = os.fsdecode(local_path)
+    name = os.path.basename(os.path.normpath(path))
+    if is_windows_device_name(name):
+        raise InvalidParameterError(
+            'Bad parameter: "{}" is not a valid file name on this computer: Windows reserves "{}" '
+            "for a device".format(path, name)
+        )
+
 
 class LinkRefused(OSError):
     """A link was found where the SDK does not follow one."""
+
+
+class DeviceRefused(OSError):
+    """A device was found where a download would replace a file."""
 
 
 class AccessNotKept(OSError):
@@ -429,13 +473,20 @@ class Stage:
         new file's permissions, or the access of the file it replaces: its
         permissions (without set-user-ID, set-group-ID or sticky bits),
         owner, group and access control list (see _keep_access). A confined
-        destination that is a link is refused rather than replaced."""
+        destination that is a link, and any destination that is a device,
+        is refused rather than replaced."""
         try:
             found = self.parent.lstat(target_name)
         except FileNotFoundError:
             mode = self.new_file_mode
             _inherit_access(self.parent, self.fd)
         else:
+            if stat.S_ISCHR(found.st_mode) or stat.S_ISBLK(found.st_mode):
+                raise DeviceRefused(
+                    "{} is a device, not a file, so the download did not replace it".format(
+                        self.parent.join(target_name)
+                    )
+                )
             if stat.S_ISLNK(found.st_mode):
                 if confined:
                     raise LinkRefused(
@@ -468,12 +519,36 @@ class Stage:
                     self.file_name, self.parent, target_name
                 )
             except BaseException as error:
+                self._restore_private_mode()
                 self._reopen(error)
                 raise
         else:
-            self.private.rename_into(self.file_name, self.parent, target_name)
+            try:
+                self.private.rename_into(
+                    self.file_name, self.parent, target_name
+                )
+            except BaseException:
+                self._restore_private_mode()
+                raise
             self.close()
         self._remove_private()
+
+    def _restore_private_mode(self):
+        """Give the file back the owner-only permissions it was made with,
+        after publish gave it those of the file it was to replace and did not
+        rename it, so that a checkpoint can open it again and a failed
+        download can remove it. Windows does neither to a read-only file."""
+        try:
+            if (
+                self.fd >= 0
+                and (sys.platform != "win32" or sys.version_info >= (3, 13))
+                and hasattr(os, "fchmod")
+            ):
+                os.fchmod(self.fd, 0o600)
+            else:
+                os.chmod(self.private.join(self.file_name), 0o600)
+        except OSError:
+            pass
 
     def _reopen(self, error):
         """Open the file again after it was closed to be renamed and was not

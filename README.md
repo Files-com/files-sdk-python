@@ -1809,8 +1809,9 @@ folders and empty remote folders are created.
 
 Directory downloads refuse destination-file or folder links, leaving their targets unchanged. This differs from
 single-file downloads, which follow a supplied destination link. POSIX systems publish through opened folders to
-prevent replacement links redirecting files outside the tree. Invalid local names and two remote names colliding
-locally, such as `Read.txt`/`read.txt` on case-insensitive filesystems, fail for that file alone.
+prevent replacement links redirecting files outside the tree. Invalid local names, such as a Windows device name like
+`NUL`, and two remote names colliding locally, such as `Read.txt`/`read.txt` on case-insensitive filesystems, fail for
+that file alone. On Windows, a destination folder named for a device raises `InvalidParameterError`.
 
 A subfolder listing failure is a separate outcome. Failure to list the requested root raises instead.
 

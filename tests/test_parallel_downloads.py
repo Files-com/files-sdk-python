@@ -1848,21 +1848,36 @@ class TestStageCapabilities(DownloadTestCase):
         self,
     ):
         # Windows does not rename a file this process holds open, as os.open
-        # opens it, nor replace one another program holds open; elsewhere
-        # os.replace refuses them as Windows would.
+        # opens it, nor replace one another program holds open or a read-only
+        # file, nor delete a read-only file. Elsewhere os.replace and
+        # os.unlink refuse them as Windows would.
         real_replace = os.replace
+        real_unlink = os.unlink
         held = []
         stage = None
 
+        def read_only(path):
+            return (
+                os.path.exists(path)
+                and not os.stat(path).st_mode & stat.S_IWRITE
+            )
+
         def windows_replace(source, destination):
             if sys.platform != "win32" and (
-                stage.fd >= 0 or os.fspath(destination) in held
+                stage.fd >= 0
+                or os.fspath(destination) in held
+                or read_only(destination)
             ):
                 raise PermissionError(
                     errno.EACCES,
                     "The process cannot access the file because it is being used by another process",
                 )
             real_replace(source, destination)
+
+        def windows_unlink(path, *, dir_fd=None):
+            if sys.platform != "win32" and dir_fd is None and read_only(path):
+                raise PermissionError(errno.EACCES, "Access is denied")
+            real_unlink(path, dir_fd=dir_fd)
 
         with (
             mock.patch.object(localfs, "ANCHORED", False),
@@ -1915,6 +1930,30 @@ class TestStageCapabilities(DownloadTestCase):
                     self.assertIsNotNone(stage)
                     stage.publish(target.name, confined=False)
                 self.assertEqual(b"new content", target.read_bytes())
+                self.assertEqual([], self.stages())
+            with self.subTest("a read-only file it was to replace"):
+                target = self.existing(name="read-only.bin")
+                os.chmod(target, stat.S_IREAD)
+                with (
+                    localfs.Directory.open(str(self.scratch)) as parent,
+                    mock.patch("os.unlink", windows_unlink),
+                ):
+                    stage = localfs.Stage.create(parent, target.name)
+                    recorded = stage.state()
+                    stage.truncate(11)
+                    stage.write_at(0, b"new content")
+                    with self.assertRaises(PermissionError):
+                        stage.publish(target.name, confined=False)
+                    # The temporary file took the target's read-only
+                    # permissions for the rename, and has its own again: a
+                    # checkpoint keeps it, a later attempt opens it again,
+                    # and a failed download removes it.
+                    stage.sync()
+                    stage.keep()
+                    stage = localfs.Stage.adopt(parent, recorded, 11)
+                    self.assertIsNotNone(stage)
+                    stage.discard()
+                self.assertEqual(b"old content", target.read_bytes())
                 self.assertEqual([], self.stages())
 
 

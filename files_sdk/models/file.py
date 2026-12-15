@@ -8,6 +8,7 @@ import files_sdk.path_util as path_util
 from typing import BinaryIO, Callable, Iterable, NoReturn
 import files_sdk.download as downloads
 import files_sdk.jobs as jobs
+import files_sdk.localfs as localfs
 import files_sdk.migration as migrations
 import files_sdk.upload as uploads
 from files_sdk.download import DownloadProgress
@@ -465,10 +466,13 @@ class File:
 
     def download_file(self, output_file: str | Path) -> "File":
         """Download the file to the local path output_file, which is
-        replaced only once the whole file has arrived."""
+        replaced only once the whole file has arrived. On Windows, an
+        output_file named for a device, such as NUL, CON or COM1, raises
+        InvalidParameterError."""
         return self._download_file(output_file, self._io_operation())
 
     def _download_file(self, output_file, operation, **options):
+        localfs.check_download_destination(output_file)
         return downloads.download_path(operation, self, output_file, **options)
 
     def copy_to_remote_server(
@@ -2401,11 +2405,12 @@ class FileResource:
     ) -> File:
         """Download path to the local file local_path, by default its name
         in the current directory, and return the File downloaded. On
-        Windows, a name with a colon, which would be a drive-relative path
-        or an NTFS stream, or a device name such as NUL, CON or COM1, which
-        would write to the device, raises InvalidParameterError: give
-        local_path. A device name with an extension, such as NUL.txt, raises
-        only where that Windows version resolves it to the device.
+        Windows, a local_path named for a device, such as NUL, CON or COM1,
+        which would write to the device, raises InvalidParameterError, and
+        so does a default name with a colon, which would be a drive-relative
+        path or an NTFS stream: give local_path a valid file name. A device
+        name with an extension, such as NUL.txt, raises only where that
+        Windows version resolves it to the device.
 
         Where the download is bound to one version of the file, by Files.com's
         download identity or, from Amazon S3 without one, by storage's own
@@ -2595,9 +2600,11 @@ class FileResource:
         download_file downloads one, all within the client's
         transfer_limiter. The job's adaptive downloads share one target, of
         up to max_concurrency ranges, and what it learns, for this job only.
-        A remote name that cannot be a local file name, or that would lead
-        outside local_path, fails for that file alone. progress, checkpoint
-        and pause_token work as for upload_directory."""
+        A remote name that cannot be a local file name, such as a Windows
+        device name, or that would lead outside local_path, fails for that
+        file alone. On Windows, a local_path named for a device, such as
+        NUL, raises InvalidParameterError. progress, checkpoint and
+        pause_token work as for upload_directory."""
         operation = Operation.start(self._scope, options)
         return jobs.download_directory(
             operation,
@@ -2653,8 +2660,9 @@ class FileResource:
     ) -> TransferResult:
         """Download each (remote path, local path) pair in files, read as
         the job goes, as download_directory downloads the files it finds.
-        With a checkpoint, a file completed before is skipped by its remote
-        path."""
+        On Windows, a local path named for a device, such as NUL, fails for
+        that pair alone. With a checkpoint, a file completed before is
+        skipped by its remote path."""
         operation = Operation.start(self._scope, options)
         return jobs.download_files(
             operation,
@@ -2960,57 +2968,10 @@ def _checked_mode(mode) -> bool:
     return "b" not in mode
 
 
-_WINDOWS_DEVICE_NAMES = frozenset(
-    [
-        "CON",
-        "PRN",
-        "AUX",
-        "NUL",
-        "CONIN$",
-        "CONOUT$",
-        "COM1",
-        "COM2",
-        "COM3",
-        "COM4",
-        "COM5",
-        "COM6",
-        "COM7",
-        "COM8",
-        "COM9",
-        "COM\u00b9",
-        "COM\u00b2",
-        "COM\u00b3",
-        "LPT1",
-        "LPT2",
-        "LPT3",
-        "LPT4",
-        "LPT5",
-        "LPT6",
-        "LPT7",
-        "LPT8",
-        "LPT9",
-        "LPT\u00b9",
-        "LPT\u00b2",
-        "LPT\u00b3",
-    ]
-)
-
-
 def _underscore_destination_path(root, destination_id, relative_path=None):
     return path_util.normalize(
         f"_/{root}/{destination_id}/{relative_path or ''}"
     )
-
-
-def _is_windows_device_name(name):
-    # A bare device name is always a device. Anything after it, such as the
-    # extension in NUL.txt, makes it a device on some Windows versions and a
-    # file on others, so Windows decides those names: it resolves a device to
-    # a \\.\ path.
-    base = name.split(".", 1)[0].rstrip(" ")
-    if base.upper() not in _WINDOWS_DEVICE_NAMES:
-        return False
-    return base == name or os.path.abspath(name).startswith("\\\\.\\")
 
 
 def _default_local_path(path):
@@ -3018,9 +2979,11 @@ def _default_local_path(path):
     # On Windows a colon makes the name a drive-relative path or an NTFS
     # stream, which can write outside the working directory or onto another
     # file, and a device name such as NUL writes to the device instead of a file.
-    if os.name == "nt" and (":" in name or _is_windows_device_name(name)):
+    if os.name == "nt" and (
+        ":" in name or localfs.is_windows_device_name(name)
+    ):
         raise InvalidParameterError(
-            f"Bad parameter: local_path is required because {name!r} is not a valid local file name"
+            f'Bad parameter: local_path is required because "{name}" is not a valid file name on this computer'
         )
     return name
 
