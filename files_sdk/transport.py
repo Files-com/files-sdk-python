@@ -65,7 +65,6 @@ _CROSS_ORIGIN_HEADERS = frozenset(
         "content-type",
         "content-length",
         "transfer-encoding",
-        "proxy-authorization",
     }
 )
 
@@ -952,6 +951,11 @@ class Transport:
                     remote_outcome_unknown=True,
                 )
             headers = prepared.headers
+            # Requests sets Proxy-Authorization by the previous hop's proxy,
+            # but _send_hop routes this hop by its own URL, which NO_PROXY can
+            # send directly to its host. The adapter adds the header to a hop
+            # it sends through a proxy.
+            headers.pop("Proxy-Authorization", None)
             if left_origin:
                 for name in list(headers):
                     if api_origin is not None:

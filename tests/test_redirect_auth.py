@@ -4,6 +4,7 @@ import threading
 import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from unittest.mock import patch
+from urllib.parse import urlsplit
 
 import files_sdk
 import requests
@@ -16,6 +17,9 @@ from tests.network_fixtures import TestAuthority
 
 class RedirectHandler(BaseHTTPRequestHandler):
     def do_GET(self):
+        # A request sent through a proxy, which the API server can play,
+        # names the whole URL.
+        self.path = urlsplit(self.path)._replace(scheme="", netloc="").geturl()
         if self.path == "/api/rest/v1/cross-origin":
             self.send_response(302)
             self.send_header(
@@ -143,7 +147,7 @@ class TestRedirectAuth(unittest.TestCase):
         for thread in self.threads:
             thread.join()
 
-    def test_cross_origin_redirect_strips_files_auth_headers(self):
+    def test_cross_origin_redirect_strips_credentials(self):
         client = ApiClient()
         client.send_request(
             "GET",
@@ -157,6 +161,24 @@ class TestRedirectAuth(unittest.TestCase):
         self.assertNotIn("X-FilesAPI-Key", redirected_headers)
         self.assertNotIn("X-FilesAPI-Auth", redirected_headers)
         self.assertNotIn("X-Files-Workspace-Id", redirected_headers)
+
+        # The API through an authenticated proxy, which the API server plays,
+        # and storage directly, as NO_PROXY names it: the proxy's credential
+        # goes only to the proxy.
+        files_sdk.base_url = "http://files.example.test"
+        proxy = "http://proxyuser:proxypassword@127.0.0.1:{}".format(
+            self.api_server.server_port
+        )
+        with patch.dict(
+            os.environ, {"HTTP_PROXY": proxy, "NO_PROXY": "127.0.0.1"}
+        ):
+            client.send_request(
+                "GET", "/cross-origin", session_id="testsession", params={}
+            )
+
+        self.assertNotIn(
+            "Proxy-Authorization", self.storage_server.received_headers[1]
+        )
 
     def test_a_chain_that_leaves_and_returns_to_the_origin_stays_stripped(
         self,
