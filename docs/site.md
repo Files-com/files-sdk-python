@@ -109,6 +109,7 @@ The API sends each `Site` record as JSON, such as:
   "domain_hsts_header": true,
   "domain_letsencrypt_chain": "example",
   "email": "john.doe@files.com",
+  "exavault_api_available": true,
   "fedramp": true,
   "files_com_remote_server_enabled": true,
   "ftp_enabled": true,
@@ -454,6 +455,7 @@ The API sends each `Site` record as JSON, such as:
 * `domain_hsts_header` (boolean): Send HSTS (HTTP Strict Transport Security) header when visitors access the site via a custom domain?
 * `domain_letsencrypt_chain` (string): Letsencrypt chain to use when registering SSL Certificate for domain. No longer used as of 2026.
 * `email` (email): Main email for this site
+* `exavault_api_available` (boolean): Allow the legacy ExaVault v1.2 and v2.0 APIs across all Workspaces. Only Files.com can enable them. Site Administrators can disable them permanently; once disabled, nobody can re-enable them. New sites default to disabled.
 * `fedramp` (boolean): Are FedRAMP security restrictions enabled for this site?
 * `files_com_remote_server_enabled` (boolean): Allow other Files.com sites to use this site's API keys for native Files.com Remote Server connections? Defaults to true and applies to all keys and workspaces on this site. When false, new pairings and access through existing connections are rejected without revoking keys or deleting connections. Re-enabling permits access again with usable keys. Does not disable this site's connections to other sites, ordinary API access, or Connected Sites.
 * `ftp_enabled` (boolean): Is FTP enabled?
@@ -728,6 +730,7 @@ files_sdk.site.update({
   "users_can_create_api_keys": False,
   "users_can_create_ssh_keys": False,
   "show_user_notifications_log_in_link": False,
+  "exavault_api_available": False,
   "sftp_host_key_type": "default",
   "active_sftp_host_key_id": 1,
   "active_sftp_host_key_ids": [1],
@@ -909,6 +912,7 @@ files_sdk.site.update({
 * `users_can_create_api_keys` (boolean): Allow users to create their own API keys?
 * `users_can_create_ssh_keys` (boolean): Allow users to create their own SSH keys?
 * `show_user_notifications_log_in_link` (boolean): Show log in link in user notifications?
+* `exavault_api_available` (boolean): Allow the legacy ExaVault v1.2 and v2.0 APIs across all Workspaces. Only Files.com can enable them. Site Administrators can disable them permanently; once disabled, nobody can re-enable them. New sites default to disabled.
 * `sftp_host_key_type` (string): Sftp Host Key Type
 * `active_sftp_host_key_id` (int64): Id of the currently selected custom SFTP Host Key
 * `active_sftp_host_key_ids` (array(int64)): Ids of the selected custom SFTP Host Keys
