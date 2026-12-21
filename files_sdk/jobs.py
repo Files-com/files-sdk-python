@@ -43,6 +43,7 @@ import threading
 import time
 from typing import Any, Callable, Iterator
 
+from files_sdk import access
 from files_sdk.checkpoint import (
     JobCheckpoint,
     checked_checkpoint,
@@ -669,10 +670,10 @@ def _entry_status(directory, name):
 def _local_items(tree, remote_root) -> Iterator[_Item]:
     """The files and empty folders under tree's directory, a directory at a
     time, in name order. Each directory is opened from the job's directory
-    one folder at a time, never through a link; links and special files are
-    skipped, not followed. Each file is uploaded only if it is still the
-    file found here. An entry that cannot be looked at fails alone; a
-    folder that cannot be opened or listed fails as a whole."""
+    one folder at a time, never through a link. Links, junctions and special
+    files are skipped, not followed. Each file is uploaded only if it is
+    still the file found here. An entry that cannot be looked at fails
+    alone. A folder that cannot be opened or listed fails as a whole."""
     stack: list[tuple[str, ...]] = [()]
     while stack:
         parts = stack.pop()
@@ -721,6 +722,8 @@ def _local_items(tree, remote_root) -> Iterator[_Item]:
                 yield _Item(
                     "skip", name, local, remote, reason="symbolic link"
                 )
+            elif access.redirects(found):
+                yield _Item("skip", name, local, remote, reason="junction")
             elif stat.S_ISDIR(found.st_mode):
                 folders.append(parts + (entry_name,))
             elif stat.S_ISREG(found.st_mode):

@@ -660,7 +660,7 @@ class _PathDestination:
         if confined and parent.is_link(name):
             parent.close()
             raise LinkRefused(
-                "{} is a symbolic link; a folder download does not write through links".format(
+                "{} is a link or junction; a folder download does not write through links".format(
                     parent.join(name)
                 )
             )

@@ -2556,8 +2556,9 @@ class FileResource:
         client's transfer_limiter. The job's adaptive uploads share one
         target, of up to max_concurrency parts, and what it learns, for
         this job only. A file that fails does not
-        stop the others. Empty folders are created; symbolic links and
-        special files are skipped, not followed. params apply to every
+        stop the others. Empty folders are created. Symbolic links,
+        Windows junctions, mounted drives and special files are skipped,
+        not followed. params apply to every
         file, with mkdir_parents on unless they turn it off. progress, if
         given, is called on this thread with a TransferJobProgress.
         checkpoint and pause_token work as for upload_file, for the whole

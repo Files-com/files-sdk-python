@@ -1797,7 +1797,8 @@ except files_sdk.error.Error as err:
 ### Uploading a Directory
 
 Each file uses `upload_file()`. `mkdir_parents` defaults on unless `params` overrides it; parameters apply to every
-file. Symlinks and special files are skipped and reported. A changed or replaced source file fails alone.
+file. Symlinks, Windows junctions, mounted drives and special files are skipped and reported. A changed or replaced
+source file fails alone.
 
 Discovery walks folders in name order as transfers run, rather than retaining the whole tree. POSIX systems open
 each folder from its parent without following links, so a replaced folder cannot redirect the walk outside the tree.
@@ -1807,11 +1808,12 @@ each folder from its parent without following links, so a replaced folder cannot
 Discovery lists remote folders a page at a time. Each file uses a staged `download_file()` replacement; missing local
 folders and empty remote folders are created.
 
-Directory downloads refuse destination-file or folder links, leaving their targets unchanged. This differs from
-single-file downloads, which follow a supplied destination link. POSIX systems publish through opened folders to
-prevent replacement links redirecting files outside the tree. Invalid local names, such as a Windows device name like
-`NUL`, and two remote names colliding locally, such as `Read.txt`/`read.txt` on case-insensitive filesystems, fail for
-that file alone. On Windows, a destination folder named for a device raises `InvalidParameterError`.
+Directory downloads refuse a destination file or folder that is a link, Windows junction or mounted drive, leaving
+its target unchanged. This differs from single-file downloads, which follow a supplied destination link. POSIX
+systems publish through opened folders to prevent replacement links redirecting files outside the tree. Invalid
+local names, such as a Windows device name like `NUL`, and two remote names colliding locally, such as
+`Read.txt`/`read.txt` on case-insensitive filesystems, fail for that file alone. On Windows, a destination folder
+named for a device raises `InvalidParameterError`.
 
 A subfolder listing failure is a separate outcome. Failure to list the requested root raises instead.
 

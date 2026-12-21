@@ -174,8 +174,8 @@ class Directory:
             except FileExistsError:
                 pass
         if self.fd is None:
-            if os.path.islink(path):
-                raise LinkRefused("{} is a symbolic link".format(path))
+            if self.is_link(name):
+                raise LinkRefused("{} is a link or junction".format(path))
             if not os.path.isdir(path):
                 raise NotADirectoryError(path)
             return Directory(path)
@@ -198,10 +198,12 @@ class Directory:
         return os.stat(path, dir_fd=dir_fd, follow_symlinks=False)
 
     def is_link(self, name):
+        """Whether name here is a symbolic link or, on Windows, a junction."""
         try:
-            return stat.S_ISLNK(self.lstat(name).st_mode)
+            found = self.lstat(name)
         except FileNotFoundError:
             return False
+        return stat.S_ISLNK(found.st_mode) or access.redirects(found)
 
     def open_file(self, name, flags, mode=0o600):
         """A descriptor for name here, never through a link."""
