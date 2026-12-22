@@ -1135,13 +1135,16 @@ class File:
         return response.data
 
     def save(self) -> None:
-        """Create this object on the server, taking in place the record it
-        returns."""
-        new_obj = FileResource(self._scope()).create(
-            getattr(self, "path"), self.get_attributes()
-        )
-        self.set_attributes(new_obj.get_attributes())
-        self._context = new_obj._context
+        """Create this object on the server if its action is set, or else
+        update it, taking in place the record the server returns."""
+        if not getattr(self, "action", None):
+            self.update(self.get_attributes())
+        else:
+            new_obj = FileResource(self._scope()).create(
+                getattr(self, "path"), self.get_attributes()
+            )
+            self.set_attributes(new_obj.get_attributes())
+            self._context = new_obj._context
 
 
 class FileResource:

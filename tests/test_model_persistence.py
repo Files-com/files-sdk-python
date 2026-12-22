@@ -7,6 +7,7 @@ import files_sdk
 from files_sdk.error import APIConnectionError, NotFoundError
 from files_sdk.models import (
     AutomationRun,
+    File,
     RemoteMountBackend,
     Style,
     Workspace,
@@ -123,7 +124,9 @@ class TestModelPersistence(unittest.TestCase):
                     [{}], [record.get_attributes() for record in records]
                 )
 
-    def test_saving_an_update_only_record_patches_it_by_path(self):
+    def test_saving_a_record_with_a_path_patches_it_unless_a_file_has_an_action(
+        self,
+    ):
         style = Style(
             {"path": "branding", "logo_click_href": "https://old.example"}
         )
@@ -143,6 +146,25 @@ class TestModelPersistence(unittest.TestCase):
         )
         self.assertEqual("https://new.example", style.logo_click_href)
         self.assertEqual(3, style.id)
+
+        for attributes, method in (
+            ({"path": "docs/a.txt", "priority_color": "red"}, "PATCH"),
+            (
+                {"path": "docs/a.txt", "action": "end", "ref": "upload-1"},
+                "POST",
+            ),
+        ):
+            with self.subTest(method):
+                self.api.requests.clear()
+                self.api.reply_json({"path": "docs/a.txt", "size": 5})
+                file = File(dict(attributes))
+                self.assertIsNone(file.save())
+                [request] = self.api.requests
+                self.assertEqual(method, request.method)
+                self.assertEqual(attributes, request.json)
+                self.assertEqual(
+                    {"path": "docs/a.txt", "size": 5}, file.get_attributes()
+                )
 
     def test_refreshed_values_are_normalized_like_a_fetched_record(self):
         backend = RemoteMountBackend(
