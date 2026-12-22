@@ -35,7 +35,7 @@ The API sends each `As2Partner` record as JSON, such as:
 * `workspace_id` (int64): ID of the Workspace associated with this AS2 Partner.
 * `as2_station_id` (int64): ID of the AS2 Station associated with this partner.
 * `name` (string): The partner's formal AS2 name.
-* `uri` (string): Public URI where we will send the AS2 messages (via HTTP/HTTPS).
+* `uri` (string): Public URI where we will send the AS2 messages (via HTTP/HTTPS). Changing this clears the saved HTTP Authentication password unless http_auth_password is provided with the change.
 * `server_certificate` (string): Should we require that the remote HTTP server have a valid SSL Certificate for HTTPS? (This only applies to Outgoing AS2 message from Files.com to a Partner.)
 * `http_auth_username` (string): Username to send to server for HTTP Authentication.
 * `additional_http_headers` (object): Additional HTTP Headers for outgoing message sent to this partner.
@@ -122,7 +122,7 @@ files_sdk.as2_partner.create({
 * `additional_http_headers` (object): Additional HTTP Headers for outgoing message sent to this partner.
 * `as2_station_id` (int64): Required - ID of the AS2 Station associated with this partner.
 * `name` (string): Required - The partner's formal AS2 name.
-* `uri` (string): Required - Public URI where we will send the AS2 messages (via HTTP/HTTPS).
+* `uri` (string): Required - Public URI where we will send the AS2 messages (via HTTP/HTTPS). Changing this clears the saved HTTP Authentication password unless http_auth_password is provided with the change.
 * `public_certificate` (string): Public certificate for AS2 Partner.  Note: This is the certificate for AS2 message security, not a certificate used for HTTPS authentication.
 * `pkcs12` (string): Base64-encoded PKCS#12 (.pfx or .p12) file containing the partner's public certificate. Provide this instead of public_certificate. Any private key in the file is discarded. A public-only file must contain exactly one certificate.
 * `pkcs12_password` (string): Password for pkcs12. The file and password are used only for import; the extracted public certificate is stored as PEM.
@@ -159,7 +159,7 @@ files_sdk.as2_partner.update(id, {
 * `default_mime_type` (string): Default mime type of the file attached to the encrypted message
 * `additional_http_headers` (object): Additional HTTP Headers for outgoing message sent to this partner.
 * `name` (string): The partner's formal AS2 name.
-* `uri` (string): Public URI where we will send the AS2 messages (via HTTP/HTTPS).
+* `uri` (string): Public URI where we will send the AS2 messages (via HTTP/HTTPS). Changing this clears the saved HTTP Authentication password unless http_auth_password is provided with the change.
 * `public_certificate` (string): Public certificate for AS2 Partner.  Note: This is the certificate for AS2 message security, not a certificate used for HTTPS authentication.
 * `pkcs12` (string): Base64-encoded PKCS#12 (.pfx or .p12) file containing the partner's public certificate. Provide this instead of public_certificate. Any private key in the file is discarded. A public-only file must contain exactly one certificate.
 * `pkcs12_password` (string): Password for pkcs12. The file and password are used only for import; the extracted public certificate is stored as PEM.
@@ -210,7 +210,7 @@ as2_partner.update({
 * `default_mime_type` (string): Default mime type of the file attached to the encrypted message
 * `additional_http_headers` (object): Additional HTTP Headers for outgoing message sent to this partner.
 * `name` (string): The partner's formal AS2 name.
-* `uri` (string): Public URI where we will send the AS2 messages (via HTTP/HTTPS).
+* `uri` (string): Public URI where we will send the AS2 messages (via HTTP/HTTPS). Changing this clears the saved HTTP Authentication password unless http_auth_password is provided with the change.
 * `public_certificate` (string): Public certificate for AS2 Partner.  Note: This is the certificate for AS2 message security, not a certificate used for HTTPS authentication.
 * `pkcs12` (string): Base64-encoded PKCS#12 (.pfx or .p12) file containing the partner's public certificate. Provide this instead of public_certificate. Any private key in the file is discarded. A public-only file must contain exactly one certificate.
 * `pkcs12_password` (string): Password for pkcs12. The file and password are used only for import; the extracted public certificate is stored as PEM.
