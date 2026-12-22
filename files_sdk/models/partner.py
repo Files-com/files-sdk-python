@@ -26,7 +26,7 @@ class Partner:
     Attributes:
         allow_bypassing_2fa_policies: boolean - Allow Partner Admins to change Two-Factor Authentication requirements for Partner Users.
         allowed_ips: string - A list of allowed IPs for this Partner. Newline delimited. Partner User IP access is allowed when the IP matches the Partner, User, or Site allowed IP lists.
-        allow_credential_changes: boolean - Allow Partner Admins to change or reset credentials for users belonging to this Partner.
+        allow_credential_changes: boolean - Allow Partner Admins to change usernames and email addresses, and change or reset credentials, for users belonging to this Partner.
         allow_providing_gpg_keys: boolean - Allow Partner Admins to provide GPG keys.
         allow_user_creation: boolean - Allow Partner Admins to create users.
         cc_emails_to_responsible_party: boolean - When `true`, the responsible User or Group receives eligible email copies for Partner Users without their own Responsible Party. Welcome emails trigger a separate onboarding notice. Password recovery links, email verification codes, and signed export links go only to the primary email address.
@@ -51,7 +51,7 @@ class Partner:
     default_attributes = {
         "allow_bypassing_2fa_policies": None,  # boolean - Allow Partner Admins to change Two-Factor Authentication requirements for Partner Users.
         "allowed_ips": None,  # string - A list of allowed IPs for this Partner. Newline delimited. Partner User IP access is allowed when the IP matches the Partner, User, or Site allowed IP lists.
-        "allow_credential_changes": None,  # boolean - Allow Partner Admins to change or reset credentials for users belonging to this Partner.
+        "allow_credential_changes": None,  # boolean - Allow Partner Admins to change usernames and email addresses, and change or reset credentials, for users belonging to this Partner.
         "allow_providing_gpg_keys": None,  # boolean - Allow Partner Admins to provide GPG keys.
         "allow_user_creation": None,  # boolean - Allow Partner Admins to create users.
         "cc_emails_to_responsible_party": None,  # boolean - When `true`, the responsible User or Group receives eligible email copies for Partner Users without their own Responsible Party. Welcome emails trigger a separate onboarding notice. Password recovery links, email verification codes, and signed export links go only to the primary email address.
@@ -137,7 +137,7 @@ class Partner:
           ai_assistant_personality_id - int64 - AI Assistant Personality ID assigned to this Partner, if any. Users in the Partner inherit it unless a direct per-user assignment overrides it.
           allowed_ips - string - A list of allowed IPs for this Partner. Newline delimited. Partner User IP access is allowed when the IP matches the Partner, User, or Site allowed IP lists.
           allow_bypassing_2fa_policies - boolean - Allow Partner Admins to change Two-Factor Authentication requirements for Partner Users.
-          allow_credential_changes - boolean - Allow Partner Admins to change or reset credentials for users belonging to this Partner.
+          allow_credential_changes - boolean - Allow Partner Admins to change usernames and email addresses, and change or reset credentials, for users belonging to this Partner.
           allow_providing_gpg_keys - boolean - Allow Partner Admins to provide GPG keys.
           allow_user_creation - boolean - Allow Partner Admins to create users.
           cc_emails_to_responsible_party - boolean - When `true`, the responsible User or Group receives eligible email copies for Partner Users without their own Responsible Party. Welcome emails trigger a separate onboarding notice. Password recovery links, email verification codes, and signed export links go only to the primary email address.
@@ -396,7 +396,7 @@ class PartnerResource:
         ai_assistant_personality_id - int64 - AI Assistant Personality ID assigned to this Partner, if any. Users in the Partner inherit it unless a direct per-user assignment overrides it.
         allowed_ips - string - A list of allowed IPs for this Partner. Newline delimited. Partner User IP access is allowed when the IP matches the Partner, User, or Site allowed IP lists.
         allow_bypassing_2fa_policies - boolean - Allow Partner Admins to change Two-Factor Authentication requirements for Partner Users.
-        allow_credential_changes - boolean - Allow Partner Admins to change or reset credentials for users belonging to this Partner.
+        allow_credential_changes - boolean - Allow Partner Admins to change usernames and email addresses, and change or reset credentials, for users belonging to this Partner.
         allow_providing_gpg_keys - boolean - Allow Partner Admins to provide GPG keys.
         allow_user_creation - boolean - Allow Partner Admins to create users.
         cc_emails_to_responsible_party - boolean - When `true`, the responsible User or Group receives eligible email copies for Partner Users without their own Responsible Party. Welcome emails trigger a separate onboarding notice. Password recovery links, email verification codes, and signed export links go only to the primary email address.
@@ -525,7 +525,7 @@ class PartnerResource:
         ai_assistant_personality_id - int64 - AI Assistant Personality ID assigned to this Partner, if any. Users in the Partner inherit it unless a direct per-user assignment overrides it.
         allowed_ips - string - A list of allowed IPs for this Partner. Newline delimited. Partner User IP access is allowed when the IP matches the Partner, User, or Site allowed IP lists.
         allow_bypassing_2fa_policies - boolean - Allow Partner Admins to change Two-Factor Authentication requirements for Partner Users.
-        allow_credential_changes - boolean - Allow Partner Admins to change or reset credentials for users belonging to this Partner.
+        allow_credential_changes - boolean - Allow Partner Admins to change usernames and email addresses, and change or reset credentials, for users belonging to this Partner.
         allow_providing_gpg_keys - boolean - Allow Partner Admins to provide GPG keys.
         allow_user_creation - boolean - Allow Partner Admins to create users.
         cc_emails_to_responsible_party - boolean - When `true`, the responsible User or Group receives eligible email copies for Partner Users without their own Responsible Party. Welcome emails trigger a separate onboarding notice. Password recovery links, email verification codes, and signed export links go only to the primary email address.
@@ -754,7 +754,7 @@ def create(
     ai_assistant_personality_id - int64 - AI Assistant Personality ID assigned to this Partner, if any. Users in the Partner inherit it unless a direct per-user assignment overrides it.
     allowed_ips - string - A list of allowed IPs for this Partner. Newline delimited. Partner User IP access is allowed when the IP matches the Partner, User, or Site allowed IP lists.
     allow_bypassing_2fa_policies - boolean - Allow Partner Admins to change Two-Factor Authentication requirements for Partner Users.
-    allow_credential_changes - boolean - Allow Partner Admins to change or reset credentials for users belonging to this Partner.
+    allow_credential_changes - boolean - Allow Partner Admins to change usernames and email addresses, and change or reset credentials, for users belonging to this Partner.
     allow_providing_gpg_keys - boolean - Allow Partner Admins to provide GPG keys.
     allow_user_creation - boolean - Allow Partner Admins to create users.
     cc_emails_to_responsible_party - boolean - When `true`, the responsible User or Group receives eligible email copies for Partner Users without their own Responsible Party. Welcome emails trigger a separate onboarding notice. Password recovery links, email verification codes, and signed export links go only to the primary email address.
@@ -781,7 +781,7 @@ def update(
     ai_assistant_personality_id - int64 - AI Assistant Personality ID assigned to this Partner, if any. Users in the Partner inherit it unless a direct per-user assignment overrides it.
     allowed_ips - string - A list of allowed IPs for this Partner. Newline delimited. Partner User IP access is allowed when the IP matches the Partner, User, or Site allowed IP lists.
     allow_bypassing_2fa_policies - boolean - Allow Partner Admins to change Two-Factor Authentication requirements for Partner Users.
-    allow_credential_changes - boolean - Allow Partner Admins to change or reset credentials for users belonging to this Partner.
+    allow_credential_changes - boolean - Allow Partner Admins to change usernames and email addresses, and change or reset credentials, for users belonging to this Partner.
     allow_providing_gpg_keys - boolean - Allow Partner Admins to provide GPG keys.
     allow_user_creation - boolean - Allow Partner Admins to create users.
     cc_emails_to_responsible_party - boolean - When `true`, the responsible User or Group receives eligible email copies for Partner Users without their own Responsible Party. Welcome emails trigger a separate onboarding notice. Password recovery links, email verification codes, and signed export links go only to the primary email address.

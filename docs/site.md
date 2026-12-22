@@ -532,7 +532,7 @@ The API sends each `Site` record as JSON, such as:
 * `site_header` (string): Custom site header text for authenticated pages
 * `site_public_footer` (string): Custom site footer text for public pages
 * `site_public_header` (string): Custom site header text for public pages
-* `smtp_address` (string): SMTP server hostname or IP
+* `smtp_address` (string): SMTP server hostname or IP. Changing this clears the saved password unless smtp_password is provided with the change.
 * `smtp_authentication` (string): SMTP server authentication type
 * `smtp_from` (string): From address to use when mailing through custom SMTP
 * `smtp_port` (int64): SMTP server port
@@ -953,7 +953,7 @@ files_sdk.site.update({
 * `login_help_text` (string): Login help text
 * `use_dedicated_ips_for_smtp` (boolean): If using custom SMTP, should we use dedicated IPs to deliver emails?
 * `email_footer_custom_text` (string): Custom footer text for system-generated emails (as Markdown). Supports standard strftime date/time patterns like %Y (4-digit year), %m (month), %d (day).
-* `smtp_address` (string): SMTP server hostname or IP
+* `smtp_address` (string): SMTP server hostname or IP. Changing this clears the saved password unless smtp_password is provided with the change.
 * `smtp_authentication` (string): SMTP server authentication type
 * `smtp_from` (string): From address to use when mailing through custom SMTP
 * `smtp_username` (string): SMTP server username
@@ -977,4 +977,4 @@ files_sdk.site.update({
 * `login_page_background_image_delete` (boolean): If true, will delete the file stored in login_page_background_image
 * `disable_2fa_with_delay` (boolean): If set to true, we will begin the process of disabling 2FA on this site.
 * `redirect_old_subdomain` (boolean): If true, and if changing the site subdomain, then create a redirect from the previous Files.com subdomain to the new Files.com subdomain.
-* `smtp_password` (string): Password for SMTP server.
+* `smtp_password` (string): Password for SMTP server. Required when changing smtp_address if SMTP authentication is enabled.
