@@ -190,7 +190,6 @@ The API sends each `Site` record as JSON, such as:
   "session": {
     "id": "60525f92e859c4c3d74cb02fd176b1525901b525",
     "language": "en",
-    "aws_secret_key": "example",
     "aws_signing_key": "example",
     "ai_assistant_personality_id": 1,
     "ai_assistant_personality_system_prompt": "example",
