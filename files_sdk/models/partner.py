@@ -37,7 +37,8 @@ class Partner:
         name: string - The name of the Partner.
         notes: string - Notes about this Partner.
         partner_admin_ids: array(int64) - Array of User IDs that are Partner Admins for this Partner.
-        partner_channel_template_id: int64 - ID of the Partner Channel Template assigned to this Partner.
+        partner_channel_template_id: int64 - First assigned Partner Channel Template ID, for compatibility. Use partner_channel_template_ids for all assignments. Writing this field replaces all assignments with this one Template; null removes all assignments. The list takes precedence when both fields are provided.
+        partner_channel_template_ids: array(int64) - IDs of Partner Channel Templates assigned to this Partner, in the same Site and Workspace. Providing this replaces all assignments; an empty array removes all assignments. Each Template maintains its own Channel. Unassigned Channels remain in place as manually managed Channels.
         partnership_role: string - This site's role for this Partner in Connected Sites relationships. `host` is a Partner this site configured. `guest` is a Partner created by approving another site's connection request; it has no root folder and cannot hold users, permissions, or Partner Channels, or host a connection. `host_and_guest` is a configured Partner that is also the guest side of a connection. Promote a `guest` Partner by setting this to `host_and_guest` together with a `root_folder`.
         responsible_group_id: int64 - ID of the Group responsible for this Partner.
         responsible_user_id: int64 - ID of the User responsible for this Partner.
@@ -61,7 +62,8 @@ class Partner:
         "name": None,  # string - The name of the Partner.
         "notes": None,  # string - Notes about this Partner.
         "partner_admin_ids": None,  # array(int64) - Array of User IDs that are Partner Admins for this Partner.
-        "partner_channel_template_id": None,  # int64 - ID of the Partner Channel Template assigned to this Partner.
+        "partner_channel_template_id": None,  # int64 - First assigned Partner Channel Template ID, for compatibility. Use partner_channel_template_ids for all assignments. Writing this field replaces all assignments with this one Template; null removes all assignments. The list takes precedence when both fields are provided.
+        "partner_channel_template_ids": None,  # array(int64) - IDs of Partner Channel Templates assigned to this Partner, in the same Site and Workspace. Providing this replaces all assignments; an empty array removes all assignments. Each Template maintains its own Channel. Unassigned Channels remain in place as manually managed Channels.
         "partnership_role": None,  # string - This site's role for this Partner in Connected Sites relationships. `host` is a Partner this site configured. `guest` is a Partner created by approving another site's connection request; it has no root folder and cannot hold users, permissions, or Partner Channels, or host a connection. `host_and_guest` is a configured Partner that is also the guest side of a connection. Promote a `guest` Partner by setting this to `host_and_guest` together with a `root_folder`.
         "responsible_group_id": None,  # int64 - ID of the Group responsible for this Partner.
         "responsible_user_id": None,  # int64 - ID of the User responsible for this Partner.
@@ -88,6 +90,7 @@ class Partner:
     notes: str | None
     partner_admin_ids: builtins.list[int] | None
     partner_channel_template_id: int | None
+    partner_channel_template_ids: builtins.list[int] | None
     partnership_role: str | None
     responsible_group_id: int | None
     responsible_user_id: int | None
@@ -139,7 +142,8 @@ class Partner:
           allow_user_creation - boolean - Allow Partner Admins to create users.
           cc_emails_to_responsible_party - boolean - When `true`, the responsible User or Group receives eligible email copies for Partner Users without their own Responsible Party. Welcome emails trigger a separate onboarding notice. Password recovery links, email verification codes, and signed export links go only to the primary email address.
           notes - string - Notes about this Partner.
-          partner_channel_template_id - int64 - ID of the Partner Channel Template assigned to this Partner.
+          partner_channel_template_id - int64 - First assigned Partner Channel Template ID, for compatibility. Use partner_channel_template_ids for all assignments. Writing this field replaces all assignments with this one Template; null removes all assignments. The list takes precedence when both fields are provided.
+          partner_channel_template_ids - array(int64) - IDs of Partner Channel Templates assigned to this Partner, in the same Site and Workspace. Providing this replaces all assignments; an empty array removes all assignments. Each Template maintains its own Channel. Unassigned Channels remain in place as manually managed Channels.
           responsible_group_id - int64 - ID of the Group responsible for this Partner.
           responsible_user_id - int64 - ID of the User responsible for this Partner.
           show_partner_channel_home_page - boolean - Show Partner users a simplified home page built from this Partner's Channels.
@@ -210,6 +214,12 @@ class Partner:
         ):
             raise InvalidParameterError(
                 "Bad parameter: partner_channel_template_id must be an int"
+            )
+        if "partner_channel_template_ids" in params and not isinstance(
+            params["partner_channel_template_ids"], builtins.list
+        ):
+            raise InvalidParameterError(
+                "Bad parameter: partner_channel_template_ids must be an list"
             )
         if "responsible_group_id" in params and (
             not isinstance(params["responsible_group_id"], int)
@@ -391,7 +401,8 @@ class PartnerResource:
         allow_user_creation - boolean - Allow Partner Admins to create users.
         cc_emails_to_responsible_party - boolean - When `true`, the responsible User or Group receives eligible email copies for Partner Users without their own Responsible Party. Welcome emails trigger a separate onboarding notice. Password recovery links, email verification codes, and signed export links go only to the primary email address.
         notes - string - Notes about this Partner.
-        partner_channel_template_id - int64 - ID of the Partner Channel Template assigned to this Partner.
+        partner_channel_template_id - int64 - First assigned Partner Channel Template ID, for compatibility. Use partner_channel_template_ids for all assignments. Writing this field replaces all assignments with this one Template; null removes all assignments. The list takes precedence when both fields are provided.
+        partner_channel_template_ids - array(int64) - IDs of Partner Channel Templates assigned to this Partner, in the same Site and Workspace. Providing this replaces all assignments; an empty array removes all assignments. Each Template maintains its own Channel. Unassigned Channels remain in place as manually managed Channels.
         responsible_group_id - int64 - ID of the Group responsible for this Partner.
         responsible_user_id - int64 - ID of the User responsible for this Partner.
         show_partner_channel_home_page - boolean - Show Partner users a simplified home page built from this Partner's Channels.
@@ -453,6 +464,12 @@ class PartnerResource:
             raise InvalidParameterError(
                 "Bad parameter: partner_channel_template_id must be an int"
             )
+        if "partner_channel_template_ids" in params and not isinstance(
+            params["partner_channel_template_ids"], builtins.list
+        ):
+            raise InvalidParameterError(
+                "Bad parameter: partner_channel_template_ids must be an list"
+            )
         if "responsible_group_id" in params and (
             not isinstance(params["responsible_group_id"], int)
             or isinstance(params["responsible_group_id"], bool)
@@ -513,7 +530,8 @@ class PartnerResource:
         allow_user_creation - boolean - Allow Partner Admins to create users.
         cc_emails_to_responsible_party - boolean - When `true`, the responsible User or Group receives eligible email copies for Partner Users without their own Responsible Party. Welcome emails trigger a separate onboarding notice. Password recovery links, email verification codes, and signed export links go only to the primary email address.
         notes - string - Notes about this Partner.
-        partner_channel_template_id - int64 - ID of the Partner Channel Template assigned to this Partner.
+        partner_channel_template_id - int64 - First assigned Partner Channel Template ID, for compatibility. Use partner_channel_template_ids for all assignments. Writing this field replaces all assignments with this one Template; null removes all assignments. The list takes precedence when both fields are provided.
+        partner_channel_template_ids - array(int64) - IDs of Partner Channel Templates assigned to this Partner, in the same Site and Workspace. Providing this replaces all assignments; an empty array removes all assignments. Each Template maintains its own Channel. Unassigned Channels remain in place as manually managed Channels.
         responsible_group_id - int64 - ID of the Group responsible for this Partner.
         responsible_user_id - int64 - ID of the User responsible for this Partner.
         show_partner_channel_home_page - boolean - Show Partner users a simplified home page built from this Partner's Channels.
@@ -586,6 +604,12 @@ class PartnerResource:
         ):
             raise InvalidParameterError(
                 "Bad parameter: partner_channel_template_id must be an int"
+            )
+        if "partner_channel_template_ids" in params and not isinstance(
+            params["partner_channel_template_ids"], builtins.list
+        ):
+            raise InvalidParameterError(
+                "Bad parameter: partner_channel_template_ids must be an list"
             )
         if "responsible_group_id" in params and (
             not isinstance(params["responsible_group_id"], int)
@@ -735,7 +759,8 @@ def create(
     allow_user_creation - boolean - Allow Partner Admins to create users.
     cc_emails_to_responsible_party - boolean - When `true`, the responsible User or Group receives eligible email copies for Partner Users without their own Responsible Party. Welcome emails trigger a separate onboarding notice. Password recovery links, email verification codes, and signed export links go only to the primary email address.
     notes - string - Notes about this Partner.
-    partner_channel_template_id - int64 - ID of the Partner Channel Template assigned to this Partner.
+    partner_channel_template_id - int64 - First assigned Partner Channel Template ID, for compatibility. Use partner_channel_template_ids for all assignments. Writing this field replaces all assignments with this one Template; null removes all assignments. The list takes precedence when both fields are provided.
+    partner_channel_template_ids - array(int64) - IDs of Partner Channel Templates assigned to this Partner, in the same Site and Workspace. Providing this replaces all assignments; an empty array removes all assignments. Each Template maintains its own Channel. Unassigned Channels remain in place as manually managed Channels.
     responsible_group_id - int64 - ID of the Group responsible for this Partner.
     responsible_user_id - int64 - ID of the User responsible for this Partner.
     show_partner_channel_home_page - boolean - Show Partner users a simplified home page built from this Partner's Channels.
@@ -761,7 +786,8 @@ def update(
     allow_user_creation - boolean - Allow Partner Admins to create users.
     cc_emails_to_responsible_party - boolean - When `true`, the responsible User or Group receives eligible email copies for Partner Users without their own Responsible Party. Welcome emails trigger a separate onboarding notice. Password recovery links, email verification codes, and signed export links go only to the primary email address.
     notes - string - Notes about this Partner.
-    partner_channel_template_id - int64 - ID of the Partner Channel Template assigned to this Partner.
+    partner_channel_template_id - int64 - First assigned Partner Channel Template ID, for compatibility. Use partner_channel_template_ids for all assignments. Writing this field replaces all assignments with this one Template; null removes all assignments. The list takes precedence when both fields are provided.
+    partner_channel_template_ids - array(int64) - IDs of Partner Channel Templates assigned to this Partner, in the same Site and Workspace. Providing this replaces all assignments; an empty array removes all assignments. Each Template maintains its own Channel. Unassigned Channels remain in place as manually managed Channels.
     responsible_group_id - int64 - ID of the Group responsible for this Partner.
     responsible_user_id - int64 - ID of the User responsible for this Partner.
     show_partner_channel_home_page - boolean - Show Partner users a simplified home page built from this Partner's Channels.
