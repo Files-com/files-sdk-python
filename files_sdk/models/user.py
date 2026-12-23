@@ -926,6 +926,7 @@ class User:
     def delete(self, params: dict[str, Any] | None = None) -> None:
         """Parameters:
         new_owner_id - int64 - Provide a User ID here to transfer ownership of certain resources such as Automations and Share Links (Bundles) to that new user.
+        revoke_bundles - boolean - If true, revokes all Share Links owned by the deleted user in every Workspace and Child Site, in the background. Cannot be used with `new_owner_id`.
         """
         if not (hasattr(self, "id") and self.id):
             raise MissingParameterError("Current object doesn't have a id")
@@ -942,6 +943,12 @@ class User:
         ):
             raise InvalidParameterError(
                 "Bad parameter: new_owner_id must be an int"
+            )
+        if "revoke_bundles" in params and isinstance(
+            params["revoke_bundles"], (builtins.list, tuple, dict)
+        ):
+            raise InvalidParameterError(
+                "Bad parameter: revoke_bundles must be an bool"
             )
         operation = Operation.start(self._scope())
         operation.request(
@@ -2170,6 +2177,7 @@ class UserResource:
     ) -> None:
         """Parameters:
         new_owner_id - int64 - Provide a User ID here to transfer ownership of certain resources such as Automations and Share Links (Bundles) to that new user.
+        revoke_bundles - boolean - If true, revokes all Share Links owned by the deleted user in every Workspace and Child Site, in the background. Cannot be used with `new_owner_id`.
         """
         return self.__delete({"id": id}, params, options)
 
@@ -2190,6 +2198,12 @@ class UserResource:
         ):
             raise InvalidParameterError(
                 "Bad parameter: new_owner_id must be an int"
+            )
+        if "revoke_bundles" in params and not isinstance(
+            params["revoke_bundles"], bool
+        ):
+            raise InvalidParameterError(
+                "Bad parameter: revoke_bundles must be an bool"
             )
         if "id" not in params:
             raise MissingParameterError("Parameter missing: id")
@@ -2465,6 +2479,7 @@ def delete(
 ) -> None:
     """Parameters:
     new_owner_id - int64 - Provide a User ID here to transfer ownership of certain resources such as Automations and Share Links (Bundles) to that new user.
+    revoke_bundles - boolean - If true, revokes all Share Links owned by the deleted user in every Workspace and Child Site, in the background. Cannot be used with `new_owner_id`.
     """
     _legacy_resource.delete(id, params, options)
 

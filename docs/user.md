@@ -587,7 +587,8 @@ files_sdk.user.update(id, {
 
 ```python
 files_sdk.user.delete(id, {
-  "new_owner_id": 1
+  "new_owner_id": 1,
+  "revoke_bundles": False
 })
 ```
 
@@ -595,6 +596,7 @@ files_sdk.user.delete(id, {
 
 * `id` (int64): Required - User ID.
 * `new_owner_id` (int64): Provide a User ID here to transfer ownership of certain resources such as Automations and Share Links (Bundles) to that new user.
+* `revoke_bundles` (boolean): If true, revokes all Share Links owned by the deleted user in every Workspace and Child Site, in the background. Cannot be used with `new_owner_id`.
 
 
 ---
@@ -796,7 +798,8 @@ user.update({
 ```python
 user = files_sdk.user.find(id)
 user.delete({
-  "new_owner_id": 1
+  "new_owner_id": 1,
+  "revoke_bundles": False
 })
 ```
 
@@ -804,3 +807,4 @@ user.delete({
 
 * `id` (int64): Required - User ID.
 * `new_owner_id` (int64): Provide a User ID here to transfer ownership of certain resources such as Automations and Share Links (Bundles) to that new user.
+* `revoke_bundles` (boolean): If true, revokes all Share Links owned by the deleted user in every Workspace and Child Site, in the background. Cannot be used with `new_owner_id`.
