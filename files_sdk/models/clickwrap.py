@@ -26,19 +26,21 @@ class Clickwrap:
     Attributes:
         id: int64 - Clickwrap ID
         name: string - Name of the Clickwrap agreement (used when selecting from multiple Clickwrap agreements.)
-        body: string - Body text of Clickwrap (supports Markdown formatting).
+        body: string - Body text of Clickwrap (supports Markdown formatting). Cannot be changed while the Clickwrap is in use. Create a new Clickwrap for revised terms.
         use_with_users: string - Use this Clickwrap for Users? Values: `none`, `require` (new user signup via email invitation only), `require_all_users_once` (show to all users at their next web login; once accepted, not shown again), `require_all_users_always` (show to all users on every web login).
         use_with_bundles: string - Use this Clickwrap for Bundles?
         use_with_inboxes: string - Use this Clickwrap for Inboxes?
+        in_use: boolean - Is this Clickwrap in use by users, Share Links, or Inboxes, or retained for recorded user acceptances?
     """
 
     default_attributes = {
         "id": None,  # int64 - Clickwrap ID
         "name": None,  # string - Name of the Clickwrap agreement (used when selecting from multiple Clickwrap agreements.)
-        "body": None,  # string - Body text of Clickwrap (supports Markdown formatting).
+        "body": None,  # string - Body text of Clickwrap (supports Markdown formatting). Cannot be changed while the Clickwrap is in use. Create a new Clickwrap for revised terms.
         "use_with_users": None,  # string - Use this Clickwrap for Users?  Values: `none`, `require` (new user signup via email invitation only), `require_all_users_once` (show to all users at their next web login; once accepted, not shown again), `require_all_users_always` (show to all users on every web login).
         "use_with_bundles": None,  # string - Use this Clickwrap for Bundles?
         "use_with_inboxes": None,  # string - Use this Clickwrap for Inboxes?
+        "in_use": None,  # boolean - Is this Clickwrap in use by users, Share Links, or Inboxes, or retained for recorded user acceptances?
     }
 
     # Declared for type checkers and editors: the type the API sends each
@@ -50,6 +52,7 @@ class Clickwrap:
     use_with_users: str | None
     use_with_bundles: str | None
     use_with_inboxes: str | None
+    in_use: bool | None
 
     # The client and settings this object's operations use: those of the
     # operation or client that made it, or the module's when it starts an
@@ -87,7 +90,7 @@ class Clickwrap:
 
         Parameters:
           name - string - Name of the Clickwrap agreement (used when selecting from multiple Clickwrap agreements.)
-          body - string - Body text of Clickwrap (supports Markdown formatting).
+          body - string - Body text of Clickwrap (supports Markdown formatting). Cannot be changed while the Clickwrap is in use. Create a new Clickwrap for revised terms.
           use_with_bundles - string - Use this Clickwrap for Bundles?
           use_with_inboxes - string - Use this Clickwrap for Inboxes?
           use_with_users - string - Use this Clickwrap for Users?  Values: `none`, `require` (new user signup via email invitation only), `require_all_users_once` (show to all users at their next web login; once accepted, not shown again), `require_all_users_always` (show to all users on every web login).
@@ -254,7 +257,7 @@ class ClickwrapResource:
     ) -> Clickwrap:
         """Parameters:
         name - string - Name of the Clickwrap agreement (used when selecting from multiple Clickwrap agreements.)
-        body - string - Body text of Clickwrap (supports Markdown formatting).
+        body - string - Body text of Clickwrap (supports Markdown formatting). Cannot be changed while the Clickwrap is in use. Create a new Clickwrap for revised terms.
         use_with_bundles - string - Use this Clickwrap for Bundles?
         use_with_inboxes - string - Use this Clickwrap for Inboxes?
         use_with_users - string - Use this Clickwrap for Users?  Values: `none`, `require` (new user signup via email invitation only), `require_all_users_once` (show to all users at their next web login; once accepted, not shown again), `require_all_users_always` (show to all users on every web login).
@@ -294,7 +297,7 @@ class ClickwrapResource:
     ) -> Clickwrap:
         """Parameters:
         name - string - Name of the Clickwrap agreement (used when selecting from multiple Clickwrap agreements.)
-        body - string - Body text of Clickwrap (supports Markdown formatting).
+        body - string - Body text of Clickwrap (supports Markdown formatting). Cannot be changed while the Clickwrap is in use. Create a new Clickwrap for revised terms.
         use_with_bundles - string - Use this Clickwrap for Bundles?
         use_with_inboxes - string - Use this Clickwrap for Inboxes?
         use_with_users - string - Use this Clickwrap for Users?  Values: `none`, `require` (new user signup via email invitation only), `require_all_users_once` (show to all users at their next web login; once accepted, not shown again), `require_all_users_always` (show to all users on every web login).
@@ -438,7 +441,7 @@ def create(
 ) -> Clickwrap:
     """Parameters:
     name - string - Name of the Clickwrap agreement (used when selecting from multiple Clickwrap agreements.)
-    body - string - Body text of Clickwrap (supports Markdown formatting).
+    body - string - Body text of Clickwrap (supports Markdown formatting). Cannot be changed while the Clickwrap is in use. Create a new Clickwrap for revised terms.
     use_with_bundles - string - Use this Clickwrap for Bundles?
     use_with_inboxes - string - Use this Clickwrap for Inboxes?
     use_with_users - string - Use this Clickwrap for Users?  Values: `none`, `require` (new user signup via email invitation only), `require_all_users_once` (show to all users at their next web login; once accepted, not shown again), `require_all_users_always` (show to all users on every web login).
@@ -453,7 +456,7 @@ def update(
 ) -> Clickwrap:
     """Parameters:
     name - string - Name of the Clickwrap agreement (used when selecting from multiple Clickwrap agreements.)
-    body - string - Body text of Clickwrap (supports Markdown formatting).
+    body - string - Body text of Clickwrap (supports Markdown formatting). Cannot be changed while the Clickwrap is in use. Create a new Clickwrap for revised terms.
     use_with_bundles - string - Use this Clickwrap for Bundles?
     use_with_inboxes - string - Use this Clickwrap for Inboxes?
     use_with_users - string - Use this Clickwrap for Users?  Values: `none`, `require` (new user signup via email invitation only), `require_all_users_once` (show to all users at their next web login; once accepted, not shown again), `require_all_users_always` (show to all users on every web login).
