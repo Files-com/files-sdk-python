@@ -206,6 +206,7 @@ The API sends each `Site` record as JSON, such as:
     "ftp_tls_session_reuse_required": true,
     "ssl_required": true,
     "timeout_at": "2000-01-01T01:00:00Z",
+    "cache_authentication": true,
     "trusted": true,
     "two_factor_setup_needed": false,
     "allowed_2fa_method_sms": true,
