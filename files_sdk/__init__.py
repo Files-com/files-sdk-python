@@ -517,7 +517,7 @@ source_ip = None
 workspace_id = None
 base_url = "https://app.files.com"
 base_path = "api/rest/v1"
-version = "2.0.84"
+version = "2.0.85"
 
 __version__ = version
 
