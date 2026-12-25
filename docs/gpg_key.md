@@ -18,8 +18,7 @@ The API sends each `GpgKey` record as JSON, such as:
   "public_key_md5": "7f8bc1210b09b9ddf469e6b6b8920e76",
   "private_key_md5": "ab236cfe4a195f0226bc2e674afdd6b0",
   "generated_public_key": "7f8bc1210b09b9ddf469e6b6b8920e76",
-  "generated_private_key": "ab236cfe4a195f0226bc2e674afdd6b0",
-  "private_key_password_md5": "[the GPG private key password]"
+  "generated_private_key": "ab236cfe4a195f0226bc2e674afdd6b0"
 }
 ```
 
@@ -36,7 +35,6 @@ The API sends each `GpgKey` record as JSON, such as:
 * `private_key_md5` (string): MD5 hash of the GPG private key.
 * `generated_public_key` (string): GPG public key
 * `generated_private_key` (string): GPG private key.
-* `private_key_password_md5` (string): GPG private key password. Only required for password protected keys.
 * `public_key` (string): The GPG public key
 * `private_key` (string): The GPG private key
 * `private_key_password` (string): The GPG private key password

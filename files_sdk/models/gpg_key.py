@@ -37,7 +37,6 @@ class GpgKey:
         private_key_md5: string - MD5 hash of the GPG private key.
         generated_public_key: string - GPG public key
         generated_private_key: string - GPG private key.
-        private_key_password_md5: string - GPG private key password. Only required for password protected keys.
         public_key: string - The GPG public key
         private_key: string - The GPG private key
         private_key_password: string - The GPG private key password
@@ -62,7 +61,6 @@ class GpgKey:
         "private_key_md5": None,  # string - MD5 hash of the GPG private key.
         "generated_public_key": None,  # string - GPG public key
         "generated_private_key": None,  # string - GPG private key.
-        "private_key_password_md5": None,  # string - GPG private key password. Only required for password protected keys.
         "public_key": None,  # string - The GPG public key
         "private_key": None,  # string - The GPG private key
         "private_key_password": None,  # string - The GPG private key password
@@ -89,7 +87,6 @@ class GpgKey:
     private_key_md5: str | None
     generated_public_key: str | None
     generated_private_key: str | None
-    private_key_password_md5: str | None
     public_key: str | None
     private_key: str | None
     private_key_password: str | None

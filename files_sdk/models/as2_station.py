@@ -38,7 +38,6 @@ class As2Station:
         public_certificate_serial: string - Serial of public certificate used for message security.
         public_certificate_not_before: string - Not before value of public certificate used for message security.
         public_certificate_not_after: string - Not after value of public certificate used for message security.
-        private_key_password_md5: string - MD5 hash of private key password used for message security.
         private_key: string - PEM-encoded private key matching public_certificate.
         private_key_password: string - Password for the PEM-encoded private key.
         pkcs12: string - Base64-encoded PKCS#12 (.pfx or .p12) file containing the identity's certificate and private key. Provide this instead of public_certificate and private_key.
@@ -60,7 +59,6 @@ class As2Station:
         "public_certificate_serial": None,  # string - Serial of public certificate used for message security.
         "public_certificate_not_before": None,  # string - Not before value of public certificate used for message security.
         "public_certificate_not_after": None,  # string - Not after value of public certificate used for message security.
-        "private_key_password_md5": None,  # string - MD5 hash of private key password used for message security.
         "private_key": None,  # string - PEM-encoded private key matching public_certificate.
         "private_key_password": None,  # string - Password for the PEM-encoded private key.
         "pkcs12": None,  # string - Base64-encoded PKCS#12 (.pfx or .p12) file containing the identity's certificate and private key. Provide this instead of public_certificate and private_key.
@@ -84,7 +82,6 @@ class As2Station:
     public_certificate_serial: str | None
     public_certificate_not_before: str | None
     public_certificate_not_after: str | None
-    private_key_password_md5: str | None
     private_key: str | None
     private_key_password: str | None
     pkcs12: str | None
