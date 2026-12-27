@@ -68,10 +68,10 @@ class SsoStrategy:
         ldap_domain: string - Domain name that will be appended to LDAP usernames
         display_on_login_page: boolean - Should this strategy be displayed on the login page?
         public_sso_domain: string - Username domain that can publicly discover this SSO provider on this site. Set to null to turn off discovery.
-        ldap_host: string - LDAP host
-        ldap_host_2: string - LDAP backup host
-        ldap_host_3: string - LDAP backup host
-        ldap_port: int64 - LDAP port
+        ldap_host: string - LDAP host. Changing this to a new host clears the saved LDAP password unless ldap_password is provided with the change.
+        ldap_host_2: string - LDAP backup host. Changing this to a new host clears the saved LDAP password unless ldap_password is provided with the change.
+        ldap_host_3: string - LDAP backup host. Changing this to a new host clears the saved LDAP password unless ldap_password is provided with the change.
+        ldap_port: int64 - LDAP port. Changing this clears the saved LDAP password unless ldap_password is provided with the change.
         ldap_provisioning_enabled: boolean - Use LDAP server settings for scheduled provisioning while using this SSO provider for authentication?
         ldap_secure: boolean - Use secure LDAP?
         ldap_server_certificate: string - How to validate the LDAP server certificate. `require_match` validates the certificate chain and hostname; `allow_any` disables certificate validation.
@@ -125,10 +125,10 @@ class SsoStrategy:
         "ldap_domain": None,  # string - Domain name that will be appended to LDAP usernames
         "display_on_login_page": None,  # boolean - Should this strategy be displayed on the login page?
         "public_sso_domain": None,  # string - Username domain that can publicly discover this SSO provider on this site. Set to null to turn off discovery.
-        "ldap_host": None,  # string - LDAP host
-        "ldap_host_2": None,  # string - LDAP backup host
-        "ldap_host_3": None,  # string - LDAP backup host
-        "ldap_port": None,  # int64 - LDAP port
+        "ldap_host": None,  # string - LDAP host. Changing this to a new host clears the saved LDAP password unless ldap_password is provided with the change.
+        "ldap_host_2": None,  # string - LDAP backup host. Changing this to a new host clears the saved LDAP password unless ldap_password is provided with the change.
+        "ldap_host_3": None,  # string - LDAP backup host. Changing this to a new host clears the saved LDAP password unless ldap_password is provided with the change.
+        "ldap_port": None,  # int64 - LDAP port. Changing this clears the saved LDAP password unless ldap_password is provided with the change.
         "ldap_provisioning_enabled": None,  # boolean - Use LDAP server settings for scheduled provisioning while using this SSO provider for authentication?
         "ldap_secure": None,  # boolean - Use secure LDAP?
         "ldap_server_certificate": None,  # string - How to validate the LDAP server certificate. `require_match` validates the certificate chain and hostname; `allow_any` disables certificate validation.

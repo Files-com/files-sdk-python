@@ -69,7 +69,7 @@ The API sends each `SiemHttpDestination` record as JSON, such as:
 * `id` (int64): SIEM HTTP Destination ID
 * `name` (string): Name for this Destination
 * `destination_type` (string): Destination Type
-* `destination_url` (string): Destination Url
+* `destination_url` (string): Destination Url. Changing this clears any saved tokens, keys, and passwords that are not provided with the change.
 * `file_destination_path` (string): Applicable only for destination type: file. Destination folder path on Files.com.
 * `file_format` (string): Applicable only for destination type: file. Generated file format.
 * `file_interval_minutes` (int64): Applicable only for destination type: file. Interval, in minutes, between file deliveries.
@@ -231,7 +231,7 @@ files_sdk.siem_http_destination.create({
 * `exavault_api_request_send_enabled` (boolean): Whether or not sending is enabled for exavault_api_request logs.
 * `settings_change_send_enabled` (boolean): Whether or not sending is enabled for settings_change logs.
 * `destination_type` (string): Required - Destination Type
-* `destination_url` (string): Destination Url
+* `destination_url` (string): Destination Url. Changing this clears any saved tokens, keys, and passwords that are not provided with the change.
 
 
 ---
@@ -274,7 +274,7 @@ files_sdk.siem_http_destination.send_test_entry({
 
 * `siem_http_destination_id` (int64): SIEM HTTP Destination ID
 * `destination_type` (string): Destination Type
-* `destination_url` (string): Destination Url
+* `destination_url` (string): Destination Url. Changing this clears any saved tokens, keys, and passwords that are not provided with the change.
 * `name` (string): Name for this Destination
 * `additional_headers` (object): Additional HTTP Headers included in calls to the destination URL
 * `sending_active` (boolean): Whether this SIEM HTTP Destination is currently being sent to or not
@@ -378,7 +378,7 @@ files_sdk.siem_http_destination.update(id, {
 * `exavault_api_request_send_enabled` (boolean): Whether or not sending is enabled for exavault_api_request logs.
 * `settings_change_send_enabled` (boolean): Whether or not sending is enabled for settings_change logs.
 * `destination_type` (string): Destination Type
-* `destination_url` (string): Destination Url
+* `destination_url` (string): Destination Url. Changing this clears any saved tokens, keys, and passwords that are not provided with the change.
 
 
 ---
@@ -465,7 +465,7 @@ siem_http_destination.update({
 * `exavault_api_request_send_enabled` (boolean): Whether or not sending is enabled for exavault_api_request logs.
 * `settings_change_send_enabled` (boolean): Whether or not sending is enabled for settings_change logs.
 * `destination_type` (string): Destination Type
-* `destination_url` (string): Destination Url
+* `destination_url` (string): Destination Url. Changing this clears any saved tokens, keys, and passwords that are not provided with the change.
 
 
 ---

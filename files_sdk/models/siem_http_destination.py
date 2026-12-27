@@ -27,7 +27,7 @@ class SiemHttpDestination:
         id: int64 - SIEM HTTP Destination ID
         name: string - Name for this Destination
         destination_type: string - Destination Type
-        destination_url: string - Destination Url
+        destination_url: string - Destination Url. Changing this clears any saved tokens, keys, and passwords that are not provided with the change.
         file_destination_path: string - Applicable only for destination type: file. Destination folder path on Files.com.
         file_format: string - Applicable only for destination type: file. Generated file format.
         file_interval_minutes: int64 - Applicable only for destination type: file. Interval, in minutes, between file deliveries.
@@ -92,7 +92,7 @@ class SiemHttpDestination:
         "id": None,  # int64 - SIEM HTTP Destination ID
         "name": None,  # string - Name for this Destination
         "destination_type": None,  # string - Destination Type
-        "destination_url": None,  # string - Destination Url
+        "destination_url": None,  # string - Destination Url. Changing this clears any saved tokens, keys, and passwords that are not provided with the change.
         "file_destination_path": None,  # string - Applicable only for destination type: file. Destination folder path on Files.com.
         "file_format": None,  # string - Applicable only for destination type: file. Generated file format.
         "file_interval_minutes": None,  # int64 - Applicable only for destination type: file. Interval, in minutes, between file deliveries.
@@ -289,7 +289,7 @@ class SiemHttpDestination:
           exavault_api_request_send_enabled - boolean - Whether or not sending is enabled for exavault_api_request logs.
           settings_change_send_enabled - boolean - Whether or not sending is enabled for settings_change logs.
           destination_type - string - Destination Type
-          destination_url - string - Destination Url
+          destination_url - string - Destination Url. Changing this clears any saved tokens, keys, and passwords that are not provided with the change.
         """
         if not (hasattr(self, "id") and self.id):
             raise MissingParameterError("Current object doesn't have a id")
@@ -671,7 +671,7 @@ class SiemHttpDestinationResource:
         exavault_api_request_send_enabled - boolean - Whether or not sending is enabled for exavault_api_request logs.
         settings_change_send_enabled - boolean - Whether or not sending is enabled for settings_change logs.
         destination_type (required) - string - Destination Type
-        destination_url - string - Destination Url
+        destination_url - string - Destination Url. Changing this clears any saved tokens, keys, and passwords that are not provided with the change.
         """
         params = copy_params(params)
         if "name" in params and not isinstance(params["name"], str):
@@ -892,7 +892,7 @@ class SiemHttpDestinationResource:
         """Parameters:
         siem_http_destination_id - int64 - SIEM HTTP Destination ID
         destination_type - string - Destination Type
-        destination_url - string - Destination Url
+        destination_url - string - Destination Url. Changing this clears any saved tokens, keys, and passwords that are not provided with the change.
         name - string - Name for this Destination
         additional_headers - object - Additional HTTP Headers included in calls to the destination URL
         sending_active - boolean - Whether this SIEM HTTP Destination is currently being sent to or not
@@ -1181,7 +1181,7 @@ class SiemHttpDestinationResource:
         exavault_api_request_send_enabled - boolean - Whether or not sending is enabled for exavault_api_request logs.
         settings_change_send_enabled - boolean - Whether or not sending is enabled for settings_change logs.
         destination_type - string - Destination Type
-        destination_url - string - Destination Url
+        destination_url - string - Destination Url. Changing this clears any saved tokens, keys, and passwords that are not provided with the change.
         """
         return self.__update({"id": id}, params, options)
 
@@ -1538,7 +1538,7 @@ def create(
     exavault_api_request_send_enabled - boolean - Whether or not sending is enabled for exavault_api_request logs.
     settings_change_send_enabled - boolean - Whether or not sending is enabled for settings_change logs.
     destination_type (required) - string - Destination Type
-    destination_url - string - Destination Url
+    destination_url - string - Destination Url. Changing this clears any saved tokens, keys, and passwords that are not provided with the change.
     """
     return _legacy_resource.create(params, options)
 
@@ -1550,7 +1550,7 @@ def send_test_entry(
     """Parameters:
     siem_http_destination_id - int64 - SIEM HTTP Destination ID
     destination_type - string - Destination Type
-    destination_url - string - Destination Url
+    destination_url - string - Destination Url. Changing this clears any saved tokens, keys, and passwords that are not provided with the change.
     name - string - Name for this Destination
     additional_headers - object - Additional HTTP Headers included in calls to the destination URL
     sending_active - boolean - Whether this SIEM HTTP Destination is currently being sent to or not
@@ -1624,7 +1624,7 @@ def update(
     exavault_api_request_send_enabled - boolean - Whether or not sending is enabled for exavault_api_request logs.
     settings_change_send_enabled - boolean - Whether or not sending is enabled for settings_change logs.
     destination_type - string - Destination Type
-    destination_url - string - Destination Url
+    destination_url - string - Destination Url. Changing this clears any saved tokens, keys, and passwords that are not provided with the change.
     """
     return _legacy_resource.update(id, params, options)
 
