@@ -106,7 +106,6 @@ class FormFieldSet:
         Parameters:
           title - string - Title to be displayed
           require_complete_metadata_capture - boolean - Reject answers over 1024 characters or more than 32 answered custom fields to ensure complete file metadata capture
-          workspace_id - int64 - Workspace ID
           skip_email - boolean - Skip validating form email
           skip_name - boolean - Skip validating form name
           skip_company - boolean - Skip validating company
@@ -129,13 +128,6 @@ class FormFieldSet:
         ):
             raise InvalidParameterError(
                 "Bad parameter: require_complete_metadata_capture must be an bool"
-            )
-        if "workspace_id" in params and (
-            not isinstance(params["workspace_id"], int)
-            or isinstance(params["workspace_id"], bool)
-        ):
-            raise InvalidParameterError(
-                "Bad parameter: workspace_id must be an int"
             )
         if "skip_email" in params and isinstance(
             params["skip_email"], (builtins.list, tuple, dict)
@@ -299,11 +291,11 @@ class FormFieldSetResource:
         user_id - int64 - User ID.  Provide a value of `0` to operate the current session's user.
         title - string - Title to be displayed
         require_complete_metadata_capture - boolean - Reject answers over 1024 characters or more than 32 answered custom fields to ensure complete file metadata capture
-        workspace_id - int64 - Workspace ID
         skip_email - boolean - Skip validating form email
         skip_name - boolean - Skip validating form name
         skip_company - boolean - Skip validating company
         form_fields - array(object)
+        workspace_id - int64 - Workspace ID
         """
         params = copy_params(params)
         if "user_id" in params and (
@@ -320,13 +312,6 @@ class FormFieldSetResource:
         ):
             raise InvalidParameterError(
                 "Bad parameter: require_complete_metadata_capture must be an bool"
-            )
-        if "workspace_id" in params and (
-            not isinstance(params["workspace_id"], int)
-            or isinstance(params["workspace_id"], bool)
-        ):
-            raise InvalidParameterError(
-                "Bad parameter: workspace_id must be an int"
             )
         if "skip_email" in params and not isinstance(
             params["skip_email"], bool
@@ -350,6 +335,13 @@ class FormFieldSetResource:
             raise InvalidParameterError(
                 "Bad parameter: form_fields must be an list"
             )
+        if "workspace_id" in params and (
+            not isinstance(params["workspace_id"], int)
+            or isinstance(params["workspace_id"], bool)
+        ):
+            raise InvalidParameterError(
+                "Bad parameter: workspace_id must be an int"
+            )
         operation = Operation.start(self._scope, options)
         response = operation.request("POST", "/form_field_sets", params)
         return operation.decode_model(response, FormFieldSet)
@@ -363,7 +355,6 @@ class FormFieldSetResource:
         """Parameters:
         title - string - Title to be displayed
         require_complete_metadata_capture - boolean - Reject answers over 1024 characters or more than 32 answered custom fields to ensure complete file metadata capture
-        workspace_id - int64 - Workspace ID
         skip_email - boolean - Skip validating form email
         skip_name - boolean - Skip validating form name
         skip_company - boolean - Skip validating company
@@ -389,13 +380,6 @@ class FormFieldSetResource:
         ):
             raise InvalidParameterError(
                 "Bad parameter: require_complete_metadata_capture must be an bool"
-            )
-        if "workspace_id" in params and (
-            not isinstance(params["workspace_id"], int)
-            or isinstance(params["workspace_id"], bool)
-        ):
-            raise InvalidParameterError(
-                "Bad parameter: workspace_id must be an int"
             )
         if "skip_email" in params and not isinstance(
             params["skip_email"], bool
@@ -525,11 +509,11 @@ def create(
     user_id - int64 - User ID.  Provide a value of `0` to operate the current session's user.
     title - string - Title to be displayed
     require_complete_metadata_capture - boolean - Reject answers over 1024 characters or more than 32 answered custom fields to ensure complete file metadata capture
-    workspace_id - int64 - Workspace ID
     skip_email - boolean - Skip validating form email
     skip_name - boolean - Skip validating form name
     skip_company - boolean - Skip validating company
     form_fields - array(object)
+    workspace_id - int64 - Workspace ID
     """
     return _legacy_resource.create(params, options)
 
@@ -542,7 +526,6 @@ def update(
     """Parameters:
     title - string - Title to be displayed
     require_complete_metadata_capture - boolean - Reject answers over 1024 characters or more than 32 answered custom fields to ensure complete file metadata capture
-    workspace_id - int64 - Workspace ID
     skip_email - boolean - Skip validating form email
     skip_name - boolean - Skip validating form name
     skip_company - boolean - Skip validating company

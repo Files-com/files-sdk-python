@@ -90,7 +90,6 @@ class DesktopConfigurationProfile:
 
         Parameters:
           name - string - Profile name
-          workspace_id - int64 - Workspace ID
           mount_mappings - object - Mount point mappings for the desktop app. Keys must be a single uppercase Windows drive letter other than A, B, or C, and values are Files.com paths to mount there.
           use_for_all_users - boolean - Whether this profile applies to all users in the Workspace by default
           disable_drive_mounting - boolean - Whether the desktop app should hide drive mounting, prevent new drive mounts, and unmount active drive mounts for users with this profile
@@ -106,13 +105,6 @@ class DesktopConfigurationProfile:
             raise InvalidParameterError("Bad parameter: id must be an int")
         if "name" in params and not isinstance(params["name"], str):
             raise InvalidParameterError("Bad parameter: name must be an str")
-        if "workspace_id" in params and (
-            not isinstance(params["workspace_id"], int)
-            or isinstance(params["workspace_id"], bool)
-        ):
-            raise InvalidParameterError(
-                "Bad parameter: workspace_id must be an int"
-            )
         if "use_for_all_users" in params and isinstance(
             params["use_for_all_users"], (builtins.list, tuple, dict)
         ):
@@ -324,7 +316,6 @@ class DesktopConfigurationProfileResource:
     ) -> DesktopConfigurationProfile:
         """Parameters:
         name - string - Profile name
-        workspace_id - int64 - Workspace ID
         mount_mappings - object - Mount point mappings for the desktop app. Keys must be a single uppercase Windows drive letter other than A, B, or C, and values are Files.com paths to mount there.
         use_for_all_users - boolean - Whether this profile applies to all users in the Workspace by default
         disable_drive_mounting - boolean - Whether the desktop app should hide drive mounting, prevent new drive mounts, and unmount active drive mounts for users with this profile
@@ -344,13 +335,6 @@ class DesktopConfigurationProfileResource:
             raise InvalidParameterError("Bad parameter: id must be an int")
         if "name" in params and not isinstance(params["name"], str):
             raise InvalidParameterError("Bad parameter: name must be an str")
-        if "workspace_id" in params and (
-            not isinstance(params["workspace_id"], int)
-            or isinstance(params["workspace_id"], bool)
-        ):
-            raise InvalidParameterError(
-                "Bad parameter: workspace_id must be an int"
-            )
         if "mount_mappings" in params and not isinstance(
             params["mount_mappings"], dict
         ):
@@ -493,7 +477,6 @@ def update(
 ) -> DesktopConfigurationProfile:
     """Parameters:
     name - string - Profile name
-    workspace_id - int64 - Workspace ID
     mount_mappings - object - Mount point mappings for the desktop app. Keys must be a single uppercase Windows drive letter other than A, B, or C, and values are Files.com paths to mount there.
     use_for_all_users - boolean - Whether this profile applies to all users in the Workspace by default
     disable_drive_mounting - boolean - Whether the desktop app should hide drive mounting, prevent new drive mounts, and unmount active drive mounts for users with this profile

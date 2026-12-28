@@ -99,7 +99,6 @@ class AiAssistantPersonality:
           name - string - AI Assistant Personality name.
           system_prompt - string - System prompt injected into the in-app AI Assistant.
           use_by_default - boolean - Whether this personality is the default personality for the Workspace.
-          workspace_id - int64 - Workspace ID. `0` means the default workspace.
         """
         if not (hasattr(self, "id") and self.id):
             raise MissingParameterError("Current object doesn't have a id")
@@ -129,13 +128,6 @@ class AiAssistantPersonality:
         ):
             raise InvalidParameterError(
                 "Bad parameter: use_by_default must be an bool"
-            )
-        if "workspace_id" in params and (
-            not isinstance(params["workspace_id"], int)
-            or isinstance(params["workspace_id"], bool)
-        ):
-            raise InvalidParameterError(
-                "Bad parameter: workspace_id must be an int"
             )
         operation = Operation.start(self._scope())
         response = operation.request(
@@ -339,7 +331,6 @@ class AiAssistantPersonalityResource:
         name - string - AI Assistant Personality name.
         system_prompt - string - System prompt injected into the in-app AI Assistant.
         use_by_default - boolean - Whether this personality is the default personality for the Workspace.
-        workspace_id - int64 - Workspace ID. `0` means the default workspace.
         """
         return self.__update({"id": id}, params, options)
 
@@ -373,13 +364,6 @@ class AiAssistantPersonalityResource:
         ):
             raise InvalidParameterError(
                 "Bad parameter: use_by_default must be an bool"
-            )
-        if "workspace_id" in params and (
-            not isinstance(params["workspace_id"], int)
-            or isinstance(params["workspace_id"], bool)
-        ):
-            raise InvalidParameterError(
-                "Bad parameter: workspace_id must be an int"
             )
         if "id" not in params:
             raise MissingParameterError("Parameter missing: id")
@@ -508,7 +492,6 @@ def update(
     name - string - AI Assistant Personality name.
     system_prompt - string - System prompt injected into the in-app AI Assistant.
     use_by_default - boolean - Whether this personality is the default personality for the Workspace.
-    workspace_id - int64 - Workspace ID. `0` means the default workspace.
     """
     return _legacy_resource.update(id, params, options)
 

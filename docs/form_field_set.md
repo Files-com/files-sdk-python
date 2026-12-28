@@ -90,11 +90,11 @@ files_sdk.form_field_set.create({
   "user_id": 1,
   "title": "Sample Form Title",
   "require_complete_metadata_capture": False,
-  "workspace_id": 1,
   "skip_email": False,
   "skip_name": False,
   "skip_company": False,
-  "form_fields": [{"label": "Department", "field_type": "dropdown", "required": True, "options_for_select": ["Finance", "Sales"]}]
+  "form_fields": [{"label": "Department", "field_type": "dropdown", "required": True, "options_for_select": ["Finance", "Sales"]}],
+  "workspace_id": 1
 })
 ```
 
@@ -103,11 +103,11 @@ files_sdk.form_field_set.create({
 * `user_id` (int64): User ID.  Provide a value of `0` to operate the current session's user.
 * `title` (string): Title to be displayed
 * `require_complete_metadata_capture` (boolean): Reject answers over 1024 characters or more than 32 answered custom fields to ensure complete file metadata capture
-* `workspace_id` (int64): Workspace ID
 * `skip_email` (boolean): Skip validating form email
 * `skip_name` (boolean): Skip validating form name
 * `skip_company` (boolean): Skip validating company
 * `form_fields` (array(object)): 
+* `workspace_id` (int64): Workspace ID
 
 
 ---
@@ -118,7 +118,6 @@ files_sdk.form_field_set.create({
 files_sdk.form_field_set.update(id, {
   "title": "Sample Form Title",
   "require_complete_metadata_capture": False,
-  "workspace_id": 1,
   "skip_email": False,
   "skip_name": False,
   "skip_company": False,
@@ -131,7 +130,6 @@ files_sdk.form_field_set.update(id, {
 * `id` (int64): Required - Form Field Set ID.
 * `title` (string): Title to be displayed
 * `require_complete_metadata_capture` (boolean): Reject answers over 1024 characters or more than 32 answered custom fields to ensure complete file metadata capture
-* `workspace_id` (int64): Workspace ID
 * `skip_email` (boolean): Skip validating form email
 * `skip_name` (boolean): Skip validating form name
 * `skip_company` (boolean): Skip validating company
@@ -160,7 +158,6 @@ form_field_set = files_sdk.form_field_set.find(id)
 form_field_set.update({
   "title": "Sample Form Title",
   "require_complete_metadata_capture": False,
-  "workspace_id": 1,
   "skip_email": False,
   "skip_name": False,
   "skip_company": False,
@@ -173,7 +170,6 @@ form_field_set.update({
 * `id` (int64): Required - Form Field Set ID.
 * `title` (string): Title to be displayed
 * `require_complete_metadata_capture` (boolean): Reject answers over 1024 characters or more than 32 answered custom fields to ensure complete file metadata capture
-* `workspace_id` (int64): Workspace ID
 * `skip_email` (boolean): Skip validating form email
 * `skip_name` (boolean): Skip validating form name
 * `skip_company` (boolean): Skip validating company

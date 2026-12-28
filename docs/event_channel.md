@@ -68,20 +68,20 @@ files_sdk.event_channel.find(id)
 ```python
 files_sdk.event_channel.create({
   "name": "example",
-  "workspace_id": 1,
   "description": "example",
   "enabled": True,
-  "default_channel": True
+  "default_channel": True,
+  "workspace_id": 1
 })
 ```
 
 ### Parameters
 
 * `name` (string): Required - Event Channel name.
-* `workspace_id` (int64): Workspace ID. 0 means the default workspace.
 * `description` (string): Event Channel description.
 * `enabled` (boolean): Whether this Event Channel can dispatch events.
 * `default_channel` (boolean): Whether this Event Channel is the default destination for newly published events.
+* `workspace_id` (int64): Workspace ID. 0 means the default workspace.
 
 
 ---
@@ -91,7 +91,6 @@ files_sdk.event_channel.create({
 ```python
 files_sdk.event_channel.update(id, {
   "name": "example",
-  "workspace_id": 1,
   "description": "example",
   "enabled": True,
   "default_channel": True
@@ -102,7 +101,6 @@ files_sdk.event_channel.update(id, {
 
 * `id` (int64): Required - Event Channel ID.
 * `name` (string): Event Channel name.
-* `workspace_id` (int64): Workspace ID. 0 means the default workspace.
 * `description` (string): Event Channel description.
 * `enabled` (boolean): Whether this Event Channel can dispatch events.
 * `default_channel` (boolean): Whether this Event Channel is the default destination for newly published events.
@@ -129,7 +127,6 @@ files_sdk.event_channel.delete(id)
 event_channel = files_sdk.event_channel.find(id)
 event_channel.update({
   "name": "example",
-  "workspace_id": 1,
   "description": "example",
   "enabled": True,
   "default_channel": True
@@ -140,7 +137,6 @@ event_channel.update({
 
 * `id` (int64): Required - Event Channel ID.
 * `name` (string): Event Channel name.
-* `workspace_id` (int64): Workspace ID. 0 means the default workspace.
 * `description` (string): Event Channel description.
 * `enabled` (boolean): Whether this Event Channel can dispatch events.
 * `default_channel` (boolean): Whether this Event Channel is the default destination for newly published events.

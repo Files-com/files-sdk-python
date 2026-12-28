@@ -96,7 +96,6 @@ class EventChannel:
 
         Parameters:
           name - string - Event Channel name.
-          workspace_id - int64 - Workspace ID. 0 means the default workspace.
           description - string - Event Channel description.
           enabled - boolean - Whether this Event Channel can dispatch events.
           default_channel - boolean - Whether this Event Channel is the default destination for newly published events.
@@ -112,13 +111,6 @@ class EventChannel:
             raise InvalidParameterError("Bad parameter: id must be an int")
         if "name" in params and not isinstance(params["name"], str):
             raise InvalidParameterError("Bad parameter: name must be an str")
-        if "workspace_id" in params and (
-            not isinstance(params["workspace_id"], int)
-            or isinstance(params["workspace_id"], bool)
-        ):
-            raise InvalidParameterError(
-                "Bad parameter: workspace_id must be an int"
-            )
         if "description" in params and not isinstance(
             params["description"], str
         ):
@@ -275,21 +267,14 @@ class EventChannelResource:
     ) -> EventChannel:
         """Parameters:
         name (required) - string - Event Channel name.
-        workspace_id - int64 - Workspace ID. 0 means the default workspace.
         description - string - Event Channel description.
         enabled - boolean - Whether this Event Channel can dispatch events.
         default_channel - boolean - Whether this Event Channel is the default destination for newly published events.
+        workspace_id - int64 - Workspace ID. 0 means the default workspace.
         """
         params = copy_params(params)
         if "name" in params and not isinstance(params["name"], str):
             raise InvalidParameterError("Bad parameter: name must be an str")
-        if "workspace_id" in params and (
-            not isinstance(params["workspace_id"], int)
-            or isinstance(params["workspace_id"], bool)
-        ):
-            raise InvalidParameterError(
-                "Bad parameter: workspace_id must be an int"
-            )
         if "description" in params and not isinstance(
             params["description"], str
         ):
@@ -306,6 +291,13 @@ class EventChannelResource:
             raise InvalidParameterError(
                 "Bad parameter: default_channel must be an bool"
             )
+        if "workspace_id" in params and (
+            not isinstance(params["workspace_id"], int)
+            or isinstance(params["workspace_id"], bool)
+        ):
+            raise InvalidParameterError(
+                "Bad parameter: workspace_id must be an int"
+            )
         if "name" not in params:
             raise MissingParameterError("Parameter missing: name")
         operation = Operation.start(self._scope, options)
@@ -320,7 +312,6 @@ class EventChannelResource:
     ) -> EventChannel:
         """Parameters:
         name - string - Event Channel name.
-        workspace_id - int64 - Workspace ID. 0 means the default workspace.
         description - string - Event Channel description.
         enabled - boolean - Whether this Event Channel can dispatch events.
         default_channel - boolean - Whether this Event Channel is the default destination for newly published events.
@@ -340,13 +331,6 @@ class EventChannelResource:
             raise InvalidParameterError("Bad parameter: id must be an int")
         if "name" in params and not isinstance(params["name"], str):
             raise InvalidParameterError("Bad parameter: name must be an str")
-        if "workspace_id" in params and (
-            not isinstance(params["workspace_id"], int)
-            or isinstance(params["workspace_id"], bool)
-        ):
-            raise InvalidParameterError(
-                "Bad parameter: workspace_id must be an int"
-            )
         if "description" in params and not isinstance(
             params["description"], str
         ):
@@ -468,10 +452,10 @@ def create(
 ) -> EventChannel:
     """Parameters:
     name (required) - string - Event Channel name.
-    workspace_id - int64 - Workspace ID. 0 means the default workspace.
     description - string - Event Channel description.
     enabled - boolean - Whether this Event Channel can dispatch events.
     default_channel - boolean - Whether this Event Channel is the default destination for newly published events.
+    workspace_id - int64 - Workspace ID. 0 means the default workspace.
     """
     return _legacy_resource.create(params, options)
 
@@ -483,7 +467,6 @@ def update(
 ) -> EventChannel:
     """Parameters:
     name - string - Event Channel name.
-    workspace_id - int64 - Workspace ID. 0 means the default workspace.
     description - string - Event Channel description.
     enabled - boolean - Whether this Event Channel can dispatch events.
     default_channel - boolean - Whether this Event Channel is the default destination for newly published events.

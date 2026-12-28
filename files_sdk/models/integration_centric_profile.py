@@ -87,7 +87,6 @@ class IntegrationCentricProfile:
 
         Parameters:
           name - string - Profile name
-          workspace_id - int64 - Workspace ID
           expected_remote_servers - array(object) - Remote Server integrations the user is expected to add and connect. Each entry requires `server_type` and may include a display `name`.
           use_for_all_users - boolean - Whether this profile applies to all users in the Workspace by default
         """
@@ -102,13 +101,6 @@ class IntegrationCentricProfile:
             raise InvalidParameterError("Bad parameter: id must be an int")
         if "name" in params and not isinstance(params["name"], str):
             raise InvalidParameterError("Bad parameter: name must be an str")
-        if "workspace_id" in params and (
-            not isinstance(params["workspace_id"], int)
-            or isinstance(params["workspace_id"], bool)
-        ):
-            raise InvalidParameterError(
-                "Bad parameter: workspace_id must be an int"
-            )
         if "expected_remote_servers" in params and not isinstance(
             params["expected_remote_servers"], builtins.list
         ):
@@ -315,7 +307,6 @@ class IntegrationCentricProfileResource:
     ) -> IntegrationCentricProfile:
         """Parameters:
         name - string - Profile name
-        workspace_id - int64 - Workspace ID
         expected_remote_servers - array(object) - Remote Server integrations the user is expected to add and connect. Each entry requires `server_type` and may include a display `name`.
         use_for_all_users - boolean - Whether this profile applies to all users in the Workspace by default
         """
@@ -334,13 +325,6 @@ class IntegrationCentricProfileResource:
             raise InvalidParameterError("Bad parameter: id must be an int")
         if "name" in params and not isinstance(params["name"], str):
             raise InvalidParameterError("Bad parameter: name must be an str")
-        if "workspace_id" in params and (
-            not isinstance(params["workspace_id"], int)
-            or isinstance(params["workspace_id"], bool)
-        ):
-            raise InvalidParameterError(
-                "Bad parameter: workspace_id must be an int"
-            )
         if "expected_remote_servers" in params and not isinstance(
             params["expected_remote_servers"], builtins.list
         ):
@@ -476,7 +460,6 @@ def update(
 ) -> IntegrationCentricProfile:
     """Parameters:
     name - string - Profile name
-    workspace_id - int64 - Workspace ID
     expected_remote_servers - array(object) - Remote Server integrations the user is expected to add and connect. Each entry requires `server_type` and may include a display `name`.
     use_for_all_users - boolean - Whether this profile applies to all users in the Workspace by default
     """
