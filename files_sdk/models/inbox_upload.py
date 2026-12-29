@@ -99,6 +99,8 @@ class InboxUploadResource:
         filter_gteq - object - If set, return records where the specified field is greater than or equal the supplied value. Valid fields are `created_at`.
         filter_lt - object - If set, return records where the specified field is less than the supplied value. Valid fields are `created_at`.
         filter_lteq - object - If set, return records where the specified field is less than or equal the supplied value. Valid fields are `created_at`.
+        inbox_id - int64 - ID of the associated Inbox. Either this or `inbox_registration_id` is required if the user is not a Site Admin.
+        inbox_registration_id - int64 - ID of the associated Inbox Registration. Either this or `inbox_id` is required if the user is not a Site Admin.
         """
         params = copy_params(params)
         if "cursor" in params and not isinstance(params["cursor"], str):
@@ -137,6 +139,20 @@ class InboxUploadResource:
         ):
             raise InvalidParameterError(
                 "Bad parameter: filter_lteq must be an dict"
+            )
+        if "inbox_id" in params and (
+            not isinstance(params["inbox_id"], int)
+            or isinstance(params["inbox_id"], bool)
+        ):
+            raise InvalidParameterError(
+                "Bad parameter: inbox_id must be an int"
+            )
+        if "inbox_registration_id" in params and (
+            not isinstance(params["inbox_registration_id"], int)
+            or isinstance(params["inbox_registration_id"], bool)
+        ):
+            raise InvalidParameterError(
+                "Bad parameter: inbox_registration_id must be an int"
             )
         operation = Operation.start(self._scope, options)
         return ListObj(InboxUpload, "GET", "/inbox_uploads", params, operation)
@@ -177,6 +193,8 @@ def list(
     filter_gteq - object - If set, return records where the specified field is greater than or equal the supplied value. Valid fields are `created_at`.
     filter_lt - object - If set, return records where the specified field is less than the supplied value. Valid fields are `created_at`.
     filter_lteq - object - If set, return records where the specified field is less than or equal the supplied value. Valid fields are `created_at`.
+    inbox_id - int64 - ID of the associated Inbox. Either this or `inbox_registration_id` is required if the user is not a Site Admin.
+    inbox_registration_id - int64 - ID of the associated Inbox Registration. Either this or `inbox_id` is required if the user is not a Site Admin.
     """
     return _legacy_resource.list(params, options)
 
