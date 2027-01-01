@@ -229,8 +229,7 @@ files_sdk.expectation.update(id, {
   "late_acceptance_interval": 900,
   "inactivity_interval": 300,
   "max_open_interval": 43200,
-  "criteria": {"count": {"exact": 1}, "extensions": ["csv"]},
-  "workspace_id": 0
+  "criteria": {"count": {"exact": 1}, "extensions": ["csv"]}
 })
 ```
 
@@ -259,7 +258,6 @@ files_sdk.expectation.update(id, {
 * `inactivity_interval` (int64): How many quiet seconds are required before final closure.
 * `max_open_interval` (int64): Hard-stop duration in seconds for unscheduled expectations.
 * `criteria` (object): Versioned success criteria definition for the expectation, including optional Files Transform Script content validation in criteria v2.
-* `workspace_id` (int64): Workspace ID. `0` means the default workspace.
 
 
 ---
@@ -317,8 +315,7 @@ expectation.update({
   "late_acceptance_interval": 900,
   "inactivity_interval": 300,
   "max_open_interval": 43200,
-  "criteria": {"count": {"exact": 1}, "extensions": ["csv"]},
-  "workspace_id": 0
+  "criteria": {"count": {"exact": 1}, "extensions": ["csv"]}
 })
 ```
 
@@ -347,7 +344,6 @@ expectation.update({
 * `inactivity_interval` (int64): How many quiet seconds are required before final closure.
 * `max_open_interval` (int64): Hard-stop duration in seconds for unscheduled expectations.
 * `criteria` (object): Versioned success criteria definition for the expectation, including optional Files Transform Script content validation in criteria v2.
-* `workspace_id` (int64): Workspace ID. `0` means the default workspace.
 
 
 ---

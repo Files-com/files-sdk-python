@@ -211,7 +211,6 @@ class Expectation:
           inactivity_interval - int64 - How many quiet seconds are required before final closure.
           max_open_interval - int64 - Hard-stop duration in seconds for unscheduled expectations.
           criteria - object - Versioned success criteria definition for the expectation, including optional Files Transform Script content validation in criteria v2.
-          workspace_id - int64 - Workspace ID. `0` means the default workspace.
         """
         if not (hasattr(self, "id") and self.id):
             raise MissingParameterError("Current object doesn't have a id")
@@ -338,13 +337,6 @@ class Expectation:
         ):
             raise InvalidParameterError(
                 "Bad parameter: max_open_interval must be an int"
-            )
-        if "workspace_id" in params and (
-            not isinstance(params["workspace_id"], int)
-            or isinstance(params["workspace_id"], bool)
-        ):
-            raise InvalidParameterError(
-                "Bad parameter: workspace_id must be an int"
             )
         operation = Operation.start(self._scope())
         response = operation.request(
@@ -697,7 +689,6 @@ class ExpectationResource:
         inactivity_interval - int64 - How many quiet seconds are required before final closure.
         max_open_interval - int64 - Hard-stop duration in seconds for unscheduled expectations.
         criteria - object - Versioned success criteria definition for the expectation, including optional Files Transform Script content validation in criteria v2.
-        workspace_id - int64 - Workspace ID. `0` means the default workspace.
         """
         return self.__update({"id": id}, params, options)
 
@@ -830,13 +821,6 @@ class ExpectationResource:
         if "criteria" in params and not isinstance(params["criteria"], dict):
             raise InvalidParameterError(
                 "Bad parameter: criteria must be an dict"
-            )
-        if "workspace_id" in params and (
-            not isinstance(params["workspace_id"], int)
-            or isinstance(params["workspace_id"], bool)
-        ):
-            raise InvalidParameterError(
-                "Bad parameter: workspace_id must be an int"
             )
         if "id" not in params:
             raise MissingParameterError("Parameter missing: id")
@@ -1006,7 +990,6 @@ def update(
     inactivity_interval - int64 - How many quiet seconds are required before final closure.
     max_open_interval - int64 - Hard-stop duration in seconds for unscheduled expectations.
     criteria - object - Versioned success criteria definition for the expectation, including optional Files Transform Script content validation in criteria v2.
-    workspace_id - int64 - Workspace ID. `0` means the default workspace.
     """
     return _legacy_resource.update(id, params, options)
 
